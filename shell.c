@@ -17,6 +17,28 @@
 
 
 
+// --- New Data Structures for Background Job Management ---
+
+// This structure defines our "job list". Each entry holds all the
+// information we need to track a single background process.
+#define MAX_JOBS 64
+struct BackgroundJob {
+    pid_t pid;                      // The Process ID of the child. This is how we track it.
+    int job_id;                     // The simple job number we show to the user (e.g., [1], [2]).
+    char command[1024];             // The original command string, for printing completion messages.
+    bool is_running;                // A flag to know if this slot in the array is active.
+};
+
+// This is our global job list. It's an array of the structs we just defined.
+struct BackgroundJob jobs[MAX_JOBS];
+
+// This is a simple counter to generate unique job IDs ([1], [2], [3], ...).
+int next_job_id = 1;
+
+
+
+
+
 
 void process_command(char* input);
 char *args[2048];
@@ -815,6 +837,193 @@ void run_builtin_redirection(char* command, char *args[], char *input_file, char
 
 
 
+// execute_pipeline: run a full pipeline line (may be a single command too)
+void execute_pipeline(const char *line) {
+    if (!line) return;
+
+    // 1) Split line into segments by '|'
+    char buf[4096];
+    strncpy(buf, line, sizeof(buf)-1);
+    buf[sizeof(buf)-1] = '\0';
+
+    char *segments[128];
+    int n = 0;
+    char *saveptr1;
+    char *s = strtok_r(buf, "|", &saveptr1);
+    while (s && n < 128) {
+        // trim spaces
+        while (*s == ' ' || *s == '\t') s++;
+        char *end = s + strlen(s) - 1;
+        while (end > s && (*end == ' ' || *end == '\t' || *end == '\n' || *end == '\r')) { *end = '\0'; end--; }
+        segments[n++] = s;
+        s = strtok_r(NULL, "|", &saveptr1);
+    }
+    if (n == 0) return;
+
+    // 2) Parse each segment into args[], input_file, output_file, append_mode
+    // We'll store copies (strdup) so children can use them.
+    char **args_arr[128];
+    char *input_file[128];
+    char *output_file[128];
+    int append_mode[128];
+    int invalid[128]; // parse/validation error
+
+    for (int i = 0; i < n; ++i) {
+        input_file[i] = NULL;
+        output_file[i] = NULL;
+        append_mode[i] = 0;
+        invalid[i] = 0;
+
+        // temporary parse
+        char tmp[1024];
+        strncpy(tmp, segments[i], sizeof(tmp)-1);
+        tmp[sizeof(tmp)-1] = '\0';
+        char *saveptr2;
+        char *tok = strtok_r(tmp, " \t\n", &saveptr2);
+
+        // args list: build a dynamic array of char*
+        char *alist[2048];
+        int ai = 0;
+
+        while (tok) {
+            tok[strcspn(tok, "\r\n")] = '\0';
+            if (strcmp(tok, "<") == 0) {
+                tok = strtok_r(NULL, " \t\n", &saveptr2);
+                if (!tok) { printf("No such file or directory\n"); invalid[i]=1; break; }
+                tok[strcspn(tok, "\r\n")] = '\0';
+                int fd = open(tok, O_RDONLY);
+                if (fd < 0) { printf("No such file or directory\n"); invalid[i]=1; break; }
+                close(fd);
+                input_file[i] = strdup(tok);
+            } else if (strcmp(tok, ">") == 0) {
+                tok = strtok_r(NULL, " \t\n", &saveptr2);
+                if (!tok) { printf("Unable to create file for writing\n"); invalid[i]=1; break; }
+                tok[strcspn(tok, "\r\n")] = '\0';
+                int fd = open(tok, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                if (fd < 0) { printf("Unable to create file for writing\n"); invalid[i]=1; break; }
+                close(fd);
+                output_file[i] = strdup(tok);
+                append_mode[i] = 0;
+            } else if (strcmp(tok, ">>") == 0) {
+                tok = strtok_r(NULL, " \t\n", &saveptr2);
+                if (!tok) { printf("Unable to create file for writing\n"); invalid[i]=1; break; }
+                tok[strcspn(tok, "\r\n")] = '\0';
+                int fd = open(tok, O_WRONLY | O_CREAT | O_APPEND, 0644);
+                if (fd < 0) { printf("Unable to create file for writing\n"); invalid[i]=1; break; }
+                close(fd);
+                output_file[i] = strdup(tok);
+                append_mode[i] = 1;
+            } else {
+                alist[ai++] = strdup(tok); // keep a copy
+            }
+            tok = strtok_r(NULL, " \t\n", &saveptr2);
+        }
+        alist[ai] = NULL;
+        // move to heap array
+        args_arr[i] = malloc((ai+1) * sizeof(char*));
+        for (int k=0;k<=ai;++k) args_arr[i][k] = (alist[k] ? alist[k] : NULL);
+    }
+
+    // 3) Create pipes: pipes[i] connects command i -> i+1, for i in 0..n-2
+    int pipes[128][2];
+    for (int i = 0; i < n-1; ++i) {
+        if (pipe(pipes[i]) < 0) { perror("pipe"); pipes[i][0] = pipes[i][1] = -1; }
+    }
+
+    // 4) Fork children, set up redirections
+    pid_t pids[128];
+    for (int i = 0; i < n; ++i) {
+        pid_t pid = fork();
+        if (pid < 0) { perror("fork"); pids[i] = -1; continue; }
+        if (pid == 0) {
+            // ---- child ----
+            signal(SIGINT, SIG_DFL);
+            signal(SIGTSTP, SIG_DFL);
+            signal(SIGQUIT, SIG_DFL);
+
+            if (invalid[i]) _exit(1); // parse validation failed earlier
+
+            // 4a) stdin: redirection or pipe from previous command
+            if (input_file[i] != NULL) {
+                int fd = open(input_file[i], O_RDONLY);
+                if (fd < 0) { printf("No such file or directory\n"); fflush(stdout); _exit(1); }
+                dup2(fd, STDIN_FILENO); close(fd);
+            } else if (i > 0) {
+                if (pipes[i-1][0] >= 0) { dup2(pipes[i-1][0], STDIN_FILENO); }
+            }
+
+            // 4b) stdout: redirection or pipe to next command
+            if (output_file[i] != NULL) {
+                int flags = O_WRONLY | O_CREAT | (append_mode[i] ? O_APPEND : O_TRUNC);
+                int fd = open(output_file[i], flags, 0644);
+                if (fd < 0) { printf("Unable to create file for writing\n"); fflush(stdout); _exit(1); }
+                dup2(fd, STDOUT_FILENO); close(fd);
+            } else if (i < n-1) {
+                if (pipes[i][1] >= 0) { dup2(pipes[i][1], STDOUT_FILENO); }
+            }
+
+            // 4c) close all pipe fds in child
+            for (int j=0;j<n-1;++j) {
+                if (pipes[j][0] >= 0) close(pipes[j][0]);
+                if (pipes[j][1] >= 0) close(pipes[j][1]);
+            }
+
+            // 4d) if builtin, run it here (child), then exit
+            if (args_arr[i][0] && is_builtin(args_arr[i][0])) {
+                const char *cmd = args_arr[i][0];
+                if (strcmp(cmd, "reveal") == 0) reveal_from_args(args_arr[i]);
+                else if (strcmp(cmd, "hop") == 0) hop_from_args(args_arr[i]);
+                else if (strcmp(cmd, "log") == 0) log_from_args(args_arr[i]);
+                else if (strcmp(cmd, "echo") == 0) echo_from_args(args_arr[i]);
+                _exit(0);
+            }
+
+            // 4e) external command
+            if (args_arr[i][0] == NULL) _exit(0);
+            execvp(args_arr[i][0], args_arr[i]);
+            // if execvp returns, it failed
+            printf("Command not found!\n");
+            fflush(stdout);
+            _exit(1);
+        } else {
+            // ---- parent ----
+            pids[i] = pid;
+            // parent can continue to next iteration
+        }
+    }
+
+    // 5) parent: close all pipe fds (no longer needed)
+    for (int j=0;j<n-1;++j) {
+        if (pipes[j][0] >= 0) close(pipes[j][0]);
+        if (pipes[j][1] >= 0) close(pipes[j][1]);
+    }
+
+    // 6) wait for children to finish
+    for (int i=0;i<n;++i) {
+        if (pids[i] > 0) {
+            int status;
+            waitpid(pids[i], &status, 0);
+        }
+    }
+
+    // 7) cleanup: free duplicated strings
+    for (int i=0;i<n;++i) {
+        for (int k=0; args_arr[i][k] != NULL; ++k) free(args_arr[i][k]);
+        free(args_arr[i]);
+        if (input_file[i]) free(input_file[i]);
+        if (output_file[i]) free(output_file[i]);
+    }
+}
+
+
+
+
+
+
+
+
+
+
 /**
  * NEW: This is the central "brain" of the shell. It replaces the logic
  * that was previously inside your main loop.
@@ -832,7 +1041,14 @@ void process_command(char* command_string) {
     if (*p == '\0') {
         return;
     }
-    
+
+
+    // if the command line contains a pipe, handle it with execute_pipeline
+    if (strchr(command_string, '|') != NULL) {
+        execute_pipeline(command_string);
+        return;
+    }
+        
     char command_for_strtok[1024];
     strcpy(command_for_strtok, command_string);
 
@@ -937,6 +1153,125 @@ void process_command(char* command_string) {
 
 }
 
+
+
+
+
+
+
+
+
+
+/**
+ * This is the new top-level command processor.
+ * It handles sequential execution by splitting the input by semicolons.
+ */
+void process_sequential_commands(char* line) {
+    // This line creates a modifiable copy of the user's input.
+    // We need this because strtok_r, the function we use for splitting,
+    // modifies the string it works on.
+    char line_copy[4096];
+    strncpy(line_copy, line, sizeof(line_copy) - 1);
+    line_copy[sizeof(line_copy) - 1] = '\0';
+
+    // This pointer is required by strtok_r to keep track of its position
+    // as it splits the string.
+    char* saveptr;
+
+    // This is the first call to strtok_r. It finds the first command
+    // before a semicolon and returns a pointer to it.
+    char* command = strtok_r(line_copy, ";", &saveptr);
+
+    // This loop continues as long as strtok_r can find more commands.
+    while (command != NULL) {
+        // This is the key step. We take each individual command chunk
+        // (e.g., "ls -l < file.txt") and pass it to your existing
+        // process_command function to be fully parsed and executed.
+        // Your shell will wait for it to complete before continuing the loop.
+        process_command(command);
+        
+        // This line gets the *next* command chunk after the last semicolon.
+        // We call strtok_r with NULL to tell it to continue from where it left off.
+        command = strtok_r(NULL, ";", &saveptr);
+    }
+}
+
+
+
+
+
+
+
+
+
+/**
+ * This function checks for any completed background processes without blocking.
+ * It's often called a "reaper" because it cleans up "zombie" processes.
+ */
+void reap_background_jobs() {
+    // This loop iterates through our entire job list.
+    for (int i = 0; i < MAX_JOBS; i++) {
+        // We only check the slots in our job list that are currently marked as running.
+        if (jobs[i].is_running) {
+            // This is the status variable where the OS will put information
+            // about how the child process terminated.
+            int status;
+
+            // This is the key to the entire background process system.
+            // `waitpid()` is like `wait()`, but it gives us more control.
+            // Argument 1: jobs[i].pid - We are asking for the status of a SPECIFIC child.
+            // Argument 2: &status - A pointer to our integer to store the exit status.
+            // Argument 3: WNOHANG - This is a special flag. It tells waitpid:
+            // "DO NOT WAIT". If the child is still running, return 0 immediately.
+            // If the child HAS terminated, return its PID.
+            pid_t result = waitpid(jobs[i].pid, &status, WNOHANG);
+
+            // If `waitpid` returns 0, it means the child process is still running.
+            // In that case, we do nothing and just move on to check the next job.
+            if (result == 0) {
+                continue;
+            } 
+            // If `waitpid` returns a positive number, it's the PID of the
+            // child that has just completed.
+            else if (result > 0) {
+                // We have found a completed job.
+
+                // WIFEXITED is a special macro that checks the 'status' integer.
+                // It returns true if the child terminated normally (e.g., by calling exit()
+                // or returning from main). It returns false if the child was killed by a signal.
+                if (WIFEXITED(status)) {
+                    // WEXITSTATUS gets the actual exit code (e.g., 0 for success).
+                    // We don't need the code itself, just to know it was a normal exit.
+                    printf("\n%s with pid %d exited normally\n", jobs[i].command, jobs[i].pid);
+                } else {
+                    // If WIFEXITED was false, the process terminated abnormally.
+                    printf("\n%s with pid %d exited abnormally\n", jobs[i].command, jobs[i].pid);
+                }
+                
+                // Now that the job is complete, we mark its slot in our array as free.
+                jobs[i].is_running = false;
+            } 
+            // If waitpid returns -1, an error occurred (e.g., the process doesn't exist).
+            // We can also mark the job as not running in this case.
+            else {
+                // This case is less common but good to handle.
+                perror("waitpid");
+                jobs[i].is_running = false;
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
 int main() {
     //printf("--- MY SHELL IS STARTING ---\n");
     signal(SIGINT, SIG_IGN);
@@ -994,6 +1329,19 @@ int main() {
             fflush(stdout);
             break;
         }
+
+
+
+
+        // --- THIS IS THE NEW LINE ---
+        // Per the requirements, we check for any completed background jobs
+        // right after the user provides input and before we do anything else.
+        reap_background_jobs();
+
+
+
+
+
         
         // Trim leading whitespace from the command to prevent saving
         // empty commands or commands that would fool the 'log' check.
@@ -1010,7 +1358,7 @@ int main() {
         // 3. Add the clean, original command to history BEFORE processing it.
         add_to_history(command);
 
-        process_command(command);
+        process_sequential_commands(command);
         
     }
 
