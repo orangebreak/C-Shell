@@ -5,15 +5,10 @@ SRCS = shell.c
 
 all: $(TARGET)
 
-OBJS = $(SRCS:.c=.o)
-
 $(TARGET): $(SRCS)
-    $(CC) $(CFLAGS) -o $(TARGET) $(SRCS)
-
-%.o: src/%.clean
-    $(CC) $(CFLAGS) -c -o $@ $<
+	$(CC) $(CFLAGS) -o $(TARGET) $(SRCS)
 
 clean:
-    rm -f $(TARGET)
+	rm -f $(TARGET)
 
 .PHONY: all clean

@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
+#include <unistd.h>    // For fork, execvp, dup2, close
 #include <sys/types.h>
 #include <pwd.h>
 #include <string.h>
@@ -8,6 +8,14 @@
 #include <dirent.h>
 #include <stdbool.h>
 #include <sys/wait.h>
+#include <fcntl.h>    // For open() and its flags like O_RDONLY
+#include <errno.h>
+
+
+
+
+
+
 
 
 void process_command(char* input);
@@ -69,17 +77,20 @@ void next_token() {
         strcpy(current_token.text, ";");
         src++;
         return;
-    } if (*src == '.' && *(src + 1) == '.') {
-        current_token.type = d_period;
-        strcpy(current_token.text, "..");
-        src+=2;
-        return;
-    } if (*src == '.') {
-        current_token.type = period;
-        strcpy(current_token.text, ".");
-        src++;
-        return;
-    } if (*src == '~') {
+    } 
+    // if (*src == '.' && *(src + 1) == '.') {
+    //     current_token.type = d_period;
+    //     strcpy(current_token.text, "..");
+    //     src+=2;
+    //     return;
+    // } 
+    // if (*src == '.') {
+    //     current_token.type = period;
+    //     strcpy(current_token.text, ".");
+    //     src++;
+    //     return;
+    // } 
+    if (*src == '~') {
         current_token.type = tilde;
         strcpy(current_token.text, "~");
         src++;
@@ -244,14 +255,14 @@ void parse_hop() {
     while (current_token.type != end && current_token.type != semicolon) {
         if (current_token.type == tilde) {
             hop_home();
-        } else if (current_token.type == d_period) {
-            hop_parent();
-        } else if (current_token.type == dash) {
+        } 
+        // else if (current_token.type == d_period) {
+        //     hop_parent();
+        // } 
+        else if (current_token.type == dash) {
             hop_prev();
         } else if (current_token.type == name) {
             hop_to(current_token.text);
-        } else if (current_token.type == period) {
-
         } else {
             printf("invalid hop argument: %s\n", current_token.text);
             break;
@@ -354,14 +365,24 @@ void parse_reveal() {
     }
     
     if (current_token.type != end && current_token.type != semicolon) {
-        printf("reveal: too many arguments\n");
+        printf("reveal: Invalid Syntax!\n");
         return;
     }
 
     reveal_cmd(path_arg, a_flag, l_flag);
 }
 
-void execute_command(char *args[]) {
+
+
+
+
+
+
+
+
+
+
+void execute_command(char *args[], char *input_file, char *output_file, int append_mode) {
     if (args[0] == NULL) {
         return;
     }
@@ -372,8 +393,47 @@ void execute_command(char *args[]) {
         perror("fork failed.");
         exit(1);
     } else if (pid == 0) {
+        signal(SIGINT, SIG_DFL);
+        signal(SIGTSTP, SIG_DFL);
+        signal(SIGQUIT, SIG_DFL);
+
+        // child: handle input redirection if requested
+        if (input_file != NULL) {
+            int in_fd = open(input_file, O_RDONLY);
+            
+            if (in_fd < 0) {
+                printf("No such file or directory\n");
+                fflush(stdout);
+                exit(1);
+            }
+
+            if (dup2(in_fd, STDIN_FILENO) < 0) {
+                perror("dup2");
+                close(in_fd);
+                exit(1);
+            }
+            close(in_fd);
+        }
+
+        if (output_file != NULL) {
+            int flags = O_WRONLY | O_CREAT | (append_mode ? O_APPEND : O_TRUNC);
+            int out_fd = open(output_file, flags, 0644);
+            if (out_fd < 0) {
+                printf("Unable to create file for writing\n");
+                fflush(stdout);
+                exit(1);
+            }
+            if (dup2(out_fd, STDOUT_FILENO) < 0) {
+                // Unexpected: dup2 should succeed for valid out_fd, but check anyway
+                perror("dup2");
+                close(out_fd);
+                exit(1);
+            }
+            close(out_fd);
+        }
         if (execvp(args[0], args) < 0) {
-            perror(args[0]);
+            printf("Command not found!\n");
+            fflush(stdout);
             exit(1);
         }
     } else {
@@ -381,6 +441,15 @@ void execute_command(char *args[]) {
     }
 
 }
+
+
+
+
+
+
+
+
+
 
 
 void get_history_filepath(char* path_buffer, int size) {
@@ -529,70 +598,370 @@ void parse_log() {
 
 
 
+
+int is_builtin(const char *cmd) {
+    return (
+        strcmp(cmd, "hop") == 0  ||
+        strcmp(cmd, "reveal") == 0 ||
+        strcmp(cmd, "log") == 0
+    );
+}
+
+
+
+
+// add these helpers
+
+void reveal_from_args(char *args[]) {
+    bool a_flag = false, l_flag = false;
+    const char *path_arg = ".";
+    int i = 1;
+
+    // parse option flags: only treat tokens like "-la" as flags
+    // If token is exactly "-" (single dash), it is NOT an option — it's the special "previous directory" token.
+    while (args[i] && args[i][0] == '-' && args[i][1] != '\0') {
+        for (int j = 1; args[i][j] != '\0'; ++j) {
+            char c = args[i][j];
+            if (c == 'a') a_flag = true;
+            else if (c == 'l') l_flag = true;
+            else {
+                printf("reveal: invalid option -- '%c'\n", c);
+                return;
+            }
+        }
+        ++i;
+    }
+
+    // After flags, at most one argument (path) is allowed.
+    // If there is more than one non-option argument, that's a syntax error.
+    if (args[i] == NULL) {
+        // no path argument, use current directory
+        path_arg = ".";
+    } else {
+        // args[i] exists and is NOT an option (could be "~", "-", "." or a path)
+        if (args[i+1] != NULL) {
+            // more than one non-option argument => invalid syntax
+            printf("reveal: Invalid Syntax!\n");
+            return;
+        }
+
+        if (strcmp(args[i], "~") == 0) {
+            path_arg = shell_home_path;
+        } else if (strcmp(args[i], "-") == 0) {
+            if (strlen(prev_wd) == 0) {
+                printf("No such directory!\n");
+                return;
+            } else {
+                path_arg = prev_wd;
+            }
+        } else {
+            path_arg = args[i];
+        }
+    }
+
+    // Finally call the actual listing routine
+    reveal_cmd(path_arg, a_flag, l_flag);
+}
+
+void hop_from_args(char *args[]) {
+    if (args[1] == NULL) {
+        hop_home();
+        return;
+    }
+    int i = 1;
+    while (args[i]) {
+        if (strcmp(args[i], "~") == 0) {
+            hop_home();
+        } else if (strcmp(args[i], "-") == 0) {
+            hop_prev();
+        } else {
+            hop_to(args[i]);
+        }
+        ++i;
+    }
+}
+
+void echo_from_args(char *args[]) {
+    if (args[1] == NULL) {
+        printf("\n");
+        return;
+    }
+    for (int i = 1; args[i] != NULL; ++i) {
+        if (i > 1) printf(" ");
+        printf("%s", args[i]);
+    }
+    printf("\n");
+}
+
+void log_from_args(char *args[]) {
+    char filepath[PATH_MAX];
+    get_history_filepath(filepath, sizeof(filepath));
+
+    if (args[1] == NULL) {
+        FILE *file = fopen(filepath, "r");
+        if (file == NULL) return;
+        char line[1024];
+        while (fgets(line, sizeof(line), file)) {
+            line[strcspn(line, "\n")] = 0;
+            if (strlen(line) > 0) printf("%s\n", line);
+        }
+        fclose(file);
+        return;
+    }
+
+    if (strcmp(args[1], "purge") == 0) {
+        fclose(fopen(filepath, "w"));
+        printf("History purged.\n");
+        return;
+    }
+
+    if (strcmp(args[1], "execute") == 0) {
+        if (args[2] == NULL) {
+            printf("log: execute requires an index.\n");
+            return;
+        }
+        int user_index = atoi(args[2]);
+
+        char temp_history[15][1024];
+        int count = 0;
+        FILE *file = fopen(filepath, "r");
+        if (file != NULL) {
+            while (count < 15 && fgets(temp_history[count], 1024, file)) {
+                temp_history[count][strcspn(temp_history[count], "\n")] = 0;
+                count++;
+            }
+            fclose(file);
+        }
+
+        if (user_index <= 0 || user_index > count) {
+            printf("log: invalid history index.\n");
+            return;
+        }
+
+        int internal_index = count - user_index;
+        char command_to_run[1024];
+        strcpy(command_to_run, temp_history[internal_index]);
+        process_command(command_to_run);
+        return;
+    }
+
+    printf("log: invalid argument '%s'. Usage: log [purge | execute <index>]\n", args[1]);
+}
+
+// Updated run_builtin_redirection: accepts either a command name (command!=NULL) or args[]
+void run_builtin_redirection(char* command, char *args[], char *input_file, char *output_file, int append_mode) {
+    int saved_stdin  = dup(STDIN_FILENO);
+    int saved_stdout = dup(STDOUT_FILENO);
+    if (saved_stdin < 0 || saved_stdout < 0) {
+        // if dup fails, try to continue but avoid corrupting fds
+    }
+
+    if (input_file != NULL) {
+        int in_fd = open(input_file, O_RDONLY);
+        if (in_fd < 0) {
+            printf("No such file or directory\n");
+            fflush(stdout);
+            if (saved_stdin >= 0) { dup2(saved_stdin, STDIN_FILENO); close(saved_stdin); }
+            if (saved_stdout >= 0) { dup2(saved_stdout, STDOUT_FILENO); close(saved_stdout); }
+            return;
+        }
+        dup2(in_fd, STDIN_FILENO);
+        close(in_fd);
+    }
+
+    if (output_file != NULL) {
+        int flags = O_WRONLY | O_CREAT | (append_mode ? O_APPEND : O_TRUNC);
+        int out_fd = open(output_file, flags, 0644);
+        if (out_fd < 0) {
+            printf("Unable to create file for writing\n");
+            fflush(stdout);
+            if (saved_stdin >= 0) { dup2(saved_stdin, STDIN_FILENO); close(saved_stdin); }
+            if (saved_stdout >= 0) { dup2(saved_stdout, STDOUT_FILENO); close(saved_stdout); }
+            return;
+        }
+        dup2(out_fd, STDOUT_FILENO);
+        close(out_fd);
+    }
+
+    const char *cmd = command ? command : (args ? args[0] : NULL);
+
+    if (cmd == NULL) {
+        // nothing to run
+    } else if (strcmp(cmd, "hop") == 0) {
+        if (args) hop_from_args(args); else parse_hop();
+    } else if (strcmp(cmd, "reveal") == 0) {
+        if (args) reveal_from_args(args); else parse_reveal();
+    } else if (strcmp(cmd, "log") == 0) {
+        if (args) log_from_args(args); else parse_log();
+    } else if (strcmp(cmd, "echo") == 0) {
+        if (args) echo_from_args(args); else {
+            // fallback: simple lexer-based echo (if you have one), else nothing
+            printf("\n");
+        }
+    } else {
+        // unknown builtin name - nothing
+    }
+
+    // restore
+    if (saved_stdin >= 0) { dup2(saved_stdin, STDIN_FILENO); close(saved_stdin); }
+    if (saved_stdout >= 0) { dup2(saved_stdout, STDOUT_FILENO); close(saved_stdout); }
+}
+
+
+
+
+
+
+
+
+
 /**
  * NEW: This is the central "brain" of the shell. It replaces the logic
  * that was previously inside your main loop.
  */
 void process_command(char* command_string) {
-    // We create two copies of the input string.
-    // One for your custom parser, and one for strtok, so they don't interfere.
-    char command_for_custom_parser[1024];
-    strcpy(command_for_custom_parser, command_string);
+    char *p = command_string;
+    char *input_file = NULL;     // for input redirection 
+    char *output_file = NULL;
+    int append_mode = 0; // 0 => truncate (">"), 1 => append (">>")
+    
+    while (*p == ' ' || *p == '\t' || *p == '\n')
+        p++;
+
+    // If only whitespace or empty, just return (do nothing)
+    if (*p == '\0') {
+        return;
+    }
     
     char command_for_strtok[1024];
     strcpy(command_for_strtok, command_string);
 
-    // --- Part 1: Use your custom parser to identify built-in commands ---
-    src = command_for_custom_parser;
-    next_token();
-    
-    if (current_token.type == hop) {
-        parse_hop();
-    } else if (current_token.type == reveal) {
-        parse_reveal();
-    } else if (current_token.type == log) {
-        parse_log();
-    } else {
-        // --- Part 2: If it's not a built-in, use strtok for external commands ---
-        char *args[2048];
-        int i = 0;
-        char *token = strtok(command_for_strtok, " \t\n");
 
-        while (token != NULL && i < 2047) {
-            args[i++] = token;
-            token = strtok(NULL, " \t\n");
-        }
-        args[i] = NULL;
+    // --- If it's not a built-in, use strtok for external commands ---
+    char *args[2048];
+    int i = 0;
+    char *token = strtok(command_for_strtok, " \t\n");
 
-        // Check for the exit command.
-        if (args[0] != NULL && strcmp(args[0], "exit") == 0) {
-            // We save history here before exiting.
-            // save_history(); // You would create this function if needed.
-            exit(0);
-        }
+    while (token != NULL && i < 2047) {
+      
+        token[strcspn(token, "\r\n")] = '\0';
         
-        // Execute any other command.
-        if(args[0] != NULL) {
-            execute_command(args);
+
+
+        if (strcmp(token, "<") == 0) {
+            token = strtok(NULL, " \t\n"); // next token
+
+            
+            if (token == NULL) {
+                printf("No such file or directory\n");
+                input_file = NULL;
+                break;
+            }
+
+
+            int fd = open(token, O_RDONLY);
+            if (fd < 0) {
+                printf("No such file or directory\n");
+                return;  // don’t exec
+            }
+            close(fd);
+
+            input_file = token;
+        } else if (strcmp(token, ">") == 0) {
+            token = strtok(NULL, " \t\n");    // next token
+
+            if (token == NULL) {
+                printf("Unable to create file for writing\n");
+                fflush(stdout);
+                i = 0;
+                break;
+            }
+
+            int fd = open(token, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+            if (fd < 0) {
+                printf("Unable to create file for writing\n");
+                return;
+            }
+            close(fd);
+
+            output_file = token;
+            append_mode = 0;
+        } else if (strcmp(token, ">>") == 0) {
+            token = strtok(NULL, " \t\n");    // next token
+
+            if (token == NULL) {
+                printf("Unable to create file for writing\n");
+                fflush(stdout);
+                i = 0;
+                break;
+            }
+            
+            int fd = open(token, O_WRONLY | O_CREAT | O_APPEND, 0644);
+            if (fd < 0) {
+                printf("Unable to create file for writing\n");
+                return;
+            }
+            close(fd);
+
+            output_file = token;
+            append_mode = 1;
+        } else {
+            args[i++] = token;
         }
+        token = strtok(NULL, " \t\n");
+        
     }
+
+    args[i] = NULL;
+
+    // Check for the exit command.
+    if (args[0] != NULL && strcmp(args[0], "exit") == 0) {
+        // We save history here before exiting.
+        // save_history(); // You would create this function if needed.
+        exit(0);
+    }
+
+    if (args[0] == NULL) {
+        return;
+    }
+        
+    else {
+         // Execute any other command.
+        if (is_builtin(args[0])) {
+            run_builtin_redirection(args[0], args, input_file, output_file, append_mode);
+        } else {
+            execute_command(args, input_file, output_file, append_mode);
+        }
+    } 
+   
+
 }
 
 int main() {
+    //printf("--- MY SHELL IS STARTING ---\n");
+    signal(SIGINT, SIG_IGN);
+    signal(SIGTSTP, SIG_IGN);
+    signal(SIGQUIT, SIG_IGN);
+
     char host_name[256];
-
-    
-
     gethostname(host_name, 256);
     
-
-    struct passwd *user_info = getpwuid(getuid()); // get uid gets the user's id number and-
-                                                    // -getpwuid return an struct with info about the user including the name.
-    
+// get uid gets the user's id number and-
+// -getpwuid return an struct with info about the user including the name.
+    struct passwd *user_info = getpwuid(getuid());
     char user_name[256];
-    strcpy(user_name, user_info->pw_name);
-    printf("user name: %s\n", user_name);
-    printf("host name: %s\n", host_name);
+
+    // ADD THIS CHECK
+    if (user_info) {
+        strcpy(user_name, user_info->pw_name);
+    } else {
+        // Provide a default name if the lookup fails
+        strcpy(user_name, "user"); 
+    }
+    
+    // used this printf statements for deubgging
+    // printf("user name: %s\n", user_name);
+    // printf("host name: %s\n", host_name);
 
     
     get_path(shell_home_path, sizeof(shell_home_path));
@@ -615,10 +984,14 @@ int main() {
         
 
 
-        printf("%s@%s:%s ", user_name, host_name, display_path);
+        printf("<%s@%s:%s> ", user_name, host_name, display_path);
+
+        fflush(stdout);
 
         char input[1024];
         if (fgets(input, sizeof(input), stdin) == NULL) {
+            printf("logout\n");
+            fflush(stdout);
             break;
         }
         
