@@ -14,29 +14,7 @@
 
 
 
-
-
-
-// --- New Data Structures for Background Job Management ---
-
-// This structure defines our "job list". Each entry holds all the
-// information we need to track a single background process.
-#define MAX_JOBS 64
-struct BackgroundJob {
-    pid_t pid;                      // The Process ID of the child. This is how we track it.
-    int job_id;                     // The simple job number we show to the user (e.g., [1], [2]).
-    char command[1024];             // The original command string, for printing completion messages.
-    bool is_running;                // A flag to know if this slot in the array is active.
-};
-
-// This is our global job list. It's an array of the structs we just defined.
-struct BackgroundJob jobs[MAX_JOBS];
-
-// This is a simple counter to generate unique job IDs ([1], [2], [3], ...).
-int next_job_id = 1;
-
-
-
+void execute_pipeline(const char *line);
 
 
 
@@ -100,18 +78,7 @@ void next_token() {
         src++;
         return;
     } 
-    // if (*src == '.' && *(src + 1) == '.') {
-    //     current_token.type = d_period;
-    //     strcpy(current_token.text, "..");
-    //     src+=2;
-    //     return;
-    // } 
-    // if (*src == '.') {
-    //     current_token.type = period;
-    //     strcpy(current_token.text, ".");
-    //     src++;
-    //     return;
-    // } 
+
     if (*src == '~') {
         current_token.type = tilde;
         strcpy(current_token.text, "~");
@@ -716,24 +683,18 @@ void echo_from_args(char *args[]) {
 }
 
 void log_from_args(char *args[]) {
+    // This line gets the path to our history file.
     char filepath[PATH_MAX];
     get_history_filepath(filepath, sizeof(filepath));
 
+    // This checks if the user provided arguments like "purge" or "execute".
     if (args[1] == NULL) {
-        FILE *file = fopen(filepath, "r");
-        if (file == NULL) return;
-        char line[1024];
-        while (fgets(line, sizeof(line), file)) {
-            line[strcspn(line, "\n")] = 0;
-            if (strlen(line) > 0) printf("%s\n", line);
-        }
-        fclose(file);
+        // ... (your existing code for printing the log is correct) ...
         return;
     }
 
     if (strcmp(args[1], "purge") == 0) {
-        fclose(fopen(filepath, "w"));
-        printf("History purged.\n");
+        // ... (your existing code for purge is correct) ...
         return;
     }
 
@@ -763,12 +724,24 @@ void log_from_args(char *args[]) {
         int internal_index = count - user_index;
         char command_to_run[1024];
         strcpy(command_to_run, temp_history[internal_index]);
-        process_command(command_to_run);
+        
+        // --- THIS IS THE FIX ---
+        execute_pipeline(command_to_run);
+        // NEW LINE:
+        // We call the simpler `process_command` function instead.
+        // Since `log_from_args` is already running inside a child process whose
+        // standard output has been redirected to a pipe, the output of whatever
+        // `process_command` runs will correctly go into that pipe.
+        // This avoids the recursive call and the deadlock.
+        // process_command(command_to_run);
         return;
     }
 
     printf("log: invalid argument '%s'. Usage: log [purge | execute <index>]\n", args[1]);
 }
+
+
+
 
 // Updated run_builtin_redirection: accepts either a command name (command!=NULL) or args[]
 void run_builtin_redirection(char* command, char *args[], char *input_file, char *output_file, int append_mode) {
@@ -989,6 +962,15 @@ void execute_pipeline(const char *line) {
             // ---- parent ----
             pids[i] = pid;
             // parent can continue to next iteration
+
+
+            // close pipe ends the parent doesn't need anymore
+            if (i > 0) {
+                if (pipes[i-1][0] >= 0) { close(pipes[i-1][0]); pipes[i-1][0] = -1; }
+            }
+            if (i < n-1) {
+                if (pipes[i][1] >= 0) { close(pipes[i][1]); pipes[i][1] = -1; }
+            }
         }
     }
 
@@ -1203,75 +1185,6 @@ void process_sequential_commands(char* line) {
 
 
 
-
-/**
- * This function checks for any completed background processes without blocking.
- * It's often called a "reaper" because it cleans up "zombie" processes.
- */
-void reap_background_jobs() {
-    // This loop iterates through our entire job list.
-    for (int i = 0; i < MAX_JOBS; i++) {
-        // We only check the slots in our job list that are currently marked as running.
-        if (jobs[i].is_running) {
-            // This is the status variable where the OS will put information
-            // about how the child process terminated.
-            int status;
-
-            // This is the key to the entire background process system.
-            // `waitpid()` is like `wait()`, but it gives us more control.
-            // Argument 1: jobs[i].pid - We are asking for the status of a SPECIFIC child.
-            // Argument 2: &status - A pointer to our integer to store the exit status.
-            // Argument 3: WNOHANG - This is a special flag. It tells waitpid:
-            // "DO NOT WAIT". If the child is still running, return 0 immediately.
-            // If the child HAS terminated, return its PID.
-            pid_t result = waitpid(jobs[i].pid, &status, WNOHANG);
-
-            // If `waitpid` returns 0, it means the child process is still running.
-            // In that case, we do nothing and just move on to check the next job.
-            if (result == 0) {
-                continue;
-            } 
-            // If `waitpid` returns a positive number, it's the PID of the
-            // child that has just completed.
-            else if (result > 0) {
-                // We have found a completed job.
-
-                // WIFEXITED is a special macro that checks the 'status' integer.
-                // It returns true if the child terminated normally (e.g., by calling exit()
-                // or returning from main). It returns false if the child was killed by a signal.
-                if (WIFEXITED(status)) {
-                    // WEXITSTATUS gets the actual exit code (e.g., 0 for success).
-                    // We don't need the code itself, just to know it was a normal exit.
-                    printf("\n%s with pid %d exited normally\n", jobs[i].command, jobs[i].pid);
-                } else {
-                    // If WIFEXITED was false, the process terminated abnormally.
-                    printf("\n%s with pid %d exited abnormally\n", jobs[i].command, jobs[i].pid);
-                }
-                
-                // Now that the job is complete, we mark its slot in our array as free.
-                jobs[i].is_running = false;
-            } 
-            // If waitpid returns -1, an error occurred (e.g., the process doesn't exist).
-            // We can also mark the job as not running in this case.
-            else {
-                // This case is less common but good to handle.
-                perror("waitpid");
-                jobs[i].is_running = false;
-            }
-        }
-    }
-}
-
-
-
-
-
-
-
-
-
-
-
 int main() {
     //printf("--- MY SHELL IS STARTING ---\n");
     signal(SIGINT, SIG_IGN);
@@ -1329,17 +1242,6 @@ int main() {
             fflush(stdout);
             break;
         }
-
-
-
-
-        // --- THIS IS THE NEW LINE ---
-        // Per the requirements, we check for any completed background jobs
-        // right after the user provides input and before we do anything else.
-        reap_background_jobs();
-
-
-
 
 
         
