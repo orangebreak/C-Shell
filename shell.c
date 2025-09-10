@@ -10,6 +10,25 @@
 #include <sys/wait.h>
 #include <fcntl.h>    // For open() and its flags like O_RDONLY
 #include <errno.h>
+#include <ctype.h>
+
+
+
+
+
+static void trim_inplace(char *s) {
+    if (!s) return;
+    // trim leading
+    char *p = s;
+    while (*p && isspace((unsigned char)*p)) p++;
+    if (p != s) memmove(s, p, strlen(p) + 1);
+
+    // trim trailing (also remove CR/LF and other non-printable trailing chars)
+    int len = (int)strlen(s);
+    while (len > 0 && (unsigned char)s[len-1] <= 32) {
+        s[--len] = '\0';
+    }
+}
 
 
 
@@ -683,18 +702,17 @@ void echo_from_args(char *args[]) {
 }
 
 void log_from_args(char *args[]) {
-    // This line gets the path to our history file.
     char filepath[PATH_MAX];
     get_history_filepath(filepath, sizeof(filepath));
 
-    // This checks if the user provided arguments like "purge" or "execute".
+    // If no arguments: print the history (existing behavior)
     if (args[1] == NULL) {
         FILE *file = fopen(filepath, "r");
         if (file == NULL) return;
         char line[1024];
         while (fgets(line, sizeof(line), file)) {
-        line[strcspn(line, "\n")] = 0;
-        if (strlen(line) > 0) printf("%s\n", line);
+            line[strcspn(line, "\n")] = 0;
+            if (strlen(line) > 0) printf("%s\n", line);
         }
         fclose(file);
         return;
@@ -712,36 +730,73 @@ void log_from_args(char *args[]) {
             return;
         }
         int user_index = atoi(args[2]);
+        if (user_index <= 0) {
+            printf("log: invalid history index.\n");
+            return;
+        }
 
+        // Read up to 15 non-empty history lines, oldest -> newest
         char temp_history[15][1024];
         int count = 0;
         FILE *file = fopen(filepath, "r");
         if (file != NULL) {
-            while (count < 15 && fgets(temp_history[count], 1024, file)) {
-                temp_history[count][strcspn(temp_history[count], "\n")] = 0;
+            char line[1024];
+            while (count < 15 && fgets(line, sizeof(line), file)) {
+                line[strcspn(line, "\n")] = 0;
+                if (strlen(line) == 0) continue; // skip blank lines
+                strncpy(temp_history[count], line, sizeof(temp_history[count]) - 1);
+                temp_history[count][sizeof(temp_history[count]) - 1] = '\0';
                 count++;
             }
             fclose(file);
         }
 
-        if (user_index <= 0 || user_index > count) {
+        // debug: print what we loaded
+        // fprintf(stderr, "DEBUG: history count=%d\n", count);
+        // for (int i = 0; i < count; ++i) {
+        //     fprintf(stderr, "DEBUG: hist[%d] = '%s'\n", i, temp_history[i]);
+        // }
+        // fflush(stderr);
+
+        if (user_index > count) {
             printf("log: invalid history index.\n");
             return;
         }
 
+        // internal_index: 0 = oldest, count-1 = newest
         int internal_index = count - user_index;
+        if (internal_index < 0 || internal_index >= count) {
+            printf("log: invalid history index.\n");
+            return;
+        }
+
         char command_to_run[1024];
-        strcpy(command_to_run, temp_history[internal_index]);
-        
-        // --- THIS IS THE FIX ---
-        execute_pipeline(command_to_run);
-        // NEW LINE:
-        // We call the simpler `process_command` function instead.
-        // Since `log_from_args` is already running inside a child process whose
-        // standard output has been redirected to a pipe, the output of whatever
-        // `process_command` runs will correctly go into that pipe.
-        // This avoids the recursive call and the deadlock.
-        // process_command(command_to_run);
+        strncpy(command_to_run, temp_history[internal_index], sizeof(command_to_run)-1);
+        command_to_run[sizeof(command_to_run)-1] = '\0';
+
+        // fprintf(stderr, "DEBUG: log execute will run: '%s' (internal_index=%d)\n",
+        //         command_to_run, internal_index);
+        // fflush(stderr);
+
+        // Execute the saved command in a child using /bin/sh -c so it handles
+        // pipes/redirections correctly and inherits current stdin/stdout.
+        pid_t spid = fork();
+        if (spid < 0) {
+            perror("fork");
+            return;
+        }
+        if (spid == 0) {
+            signal(SIGINT, SIG_DFL);
+            signal(SIGTSTP, SIG_DFL);
+            signal(SIGQUIT, SIG_DFL);
+            execl("/bin/sh", "sh", "-c", command_to_run, (char *)NULL);
+            // if execl fails:
+            perror("execl");
+            _exit(127);
+        } else {
+            int st;
+            waitpid(spid, &st, 0);
+        }
         return;
     }
 
@@ -822,17 +877,16 @@ void run_builtin_redirection(char* command, char *args[], char *input_file, char
 void execute_pipeline(const char *line) {
     if (!line) return;
 
-    // 1) Split line into segments by '|'
     char buf[4096];
     strncpy(buf, line, sizeof(buf)-1);
     buf[sizeof(buf)-1] = '\0';
 
+    // 1) split into segments by '|'
     char *segments[128];
     int n = 0;
     char *saveptr1;
     char *s = strtok_r(buf, "|", &saveptr1);
     while (s && n < 128) {
-        // trim spaces
         while (*s == ' ' || *s == '\t') s++;
         char *end = s + strlen(s) - 1;
         while (end > s && (*end == ' ' || *end == '\t' || *end == '\n' || *end == '\r')) { *end = '\0'; end--; }
@@ -841,13 +895,12 @@ void execute_pipeline(const char *line) {
     }
     if (n == 0) return;
 
-    // 2) Parse each segment into args[], input_file, output_file, append_mode
-    // We'll store copies (strdup) so children can use them.
+    // 2) parse each segment into args[], input_file, output_file, append_mode
     char **args_arr[128];
     char *input_file[128];
     char *output_file[128];
     int append_mode[128];
-    int invalid[128]; // parse/validation error
+    int invalid[128];
 
     for (int i = 0; i < n; ++i) {
         input_file[i] = NULL;
@@ -855,122 +908,191 @@ void execute_pipeline(const char *line) {
         append_mode[i] = 0;
         invalid[i] = 0;
 
-        // temporary parse
         char tmp[1024];
         strncpy(tmp, segments[i], sizeof(tmp)-1);
         tmp[sizeof(tmp)-1] = '\0';
+
         char *saveptr2;
         char *tok = strtok_r(tmp, " \t\n", &saveptr2);
 
-        // args list: build a dynamic array of char*
+        // temporary list of tokens for this segment
         char *alist[2048];
         int ai = 0;
 
         while (tok) {
             tok[strcspn(tok, "\r\n")] = '\0';
+            trim_inplace(tok);
+
             if (strcmp(tok, "<") == 0) {
                 tok = strtok_r(NULL, " \t\n", &saveptr2);
-                if (!tok) { printf("No such file or directory\n"); invalid[i]=1; break; }
+                if (!tok) { printf("No such file or directory\n"); invalid[i] = 1; break; }
                 tok[strcspn(tok, "\r\n")] = '\0';
+                trim_inplace(tok);
                 int fd = open(tok, O_RDONLY);
-                if (fd < 0) { printf("No such file or directory\n"); invalid[i]=1; break; }
+                if (fd < 0) { printf("No such file or directory\n"); invalid[i] = 1; break; }
                 close(fd);
                 input_file[i] = strdup(tok);
             } else if (strcmp(tok, ">") == 0) {
                 tok = strtok_r(NULL, " \t\n", &saveptr2);
-                if (!tok) { printf("Unable to create file for writing\n"); invalid[i]=1; break; }
+                if (!tok) { printf("Unable to create file for writing\n"); invalid[i] = 1; break; }
                 tok[strcspn(tok, "\r\n")] = '\0';
+                trim_inplace(tok);
                 int fd = open(tok, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-                if (fd < 0) { printf("Unable to create file for writing\n"); invalid[i]=1; break; }
+                if (fd < 0) { printf("Unable to create file for writing\n"); invalid[i] = 1; break; }
                 close(fd);
                 output_file[i] = strdup(tok);
                 append_mode[i] = 0;
             } else if (strcmp(tok, ">>") == 0) {
                 tok = strtok_r(NULL, " \t\n", &saveptr2);
-                if (!tok) { printf("Unable to create file for writing\n"); invalid[i]=1; break; }
+                if (!tok) { printf("Unable to create file for writing\n"); invalid[i] = 1; break; }
                 tok[strcspn(tok, "\r\n")] = '\0';
+                trim_inplace(tok);
                 int fd = open(tok, O_WRONLY | O_CREAT | O_APPEND, 0644);
-                if (fd < 0) { printf("Unable to create file for writing\n"); invalid[i]=1; break; }
+                if (fd < 0) { printf("Unable to create file for writing\n"); invalid[i] = 1; break; }
                 close(fd);
                 output_file[i] = strdup(tok);
                 append_mode[i] = 1;
             } else {
-                alist[ai++] = strdup(tok); // keep a copy
+                alist[ai++] = strdup(tok);
             }
             tok = strtok_r(NULL, " \t\n", &saveptr2);
         }
         alist[ai] = NULL;
-        // move to heap array
-        args_arr[i] = malloc((ai+1) * sizeof(char*));
-        for (int k=0;k<=ai;++k) args_arr[i][k] = (alist[k] ? alist[k] : NULL);
+
+        // move tokens to heap-allocated argv array
+        args_arr[i] = malloc((ai + 1) * sizeof(char *));
+        for (int k = 0; k <= ai; ++k) {
+            args_arr[i][k] = (alist[k] ? alist[k] : NULL);
+        }
     }
 
-    // 3) Create pipes: pipes[i] connects command i -> i+1, for i in 0..n-2
+    // 3) create pipes between stages
     int pipes[128][2];
-    for (int i = 0; i < n-1; ++i) {
+    for (int i = 0; i < n - 1; ++i) {
         if (pipe(pipes[i]) < 0) { perror("pipe"); pipes[i][0] = pipes[i][1] = -1; }
     }
 
-    // 4) Fork children, set up redirections
+    // 4) fork children for each stage
     pid_t pids[128];
     for (int i = 0; i < n; ++i) {
         pid_t pid = fork();
         if (pid < 0) { perror("fork"); pids[i] = -1; continue; }
+
         if (pid == 0) {
             // ---- child ----
+            if (args_arr[i][0]) {
+                fprintf(stderr, "DEBUG: pipeline seg %d cmd token = '%s'\n", i, args_arr[i][0]);
+                fflush(stderr);
+            }
+
             signal(SIGINT, SIG_DFL);
             signal(SIGTSTP, SIG_DFL);
             signal(SIGQUIT, SIG_DFL);
 
-            if (invalid[i]) _exit(1); // parse validation failed earlier
+            if (invalid[i]) _exit(1);
 
-            // 4a) stdin: redirection or pipe from previous command
+            // stdin: either redirected from file or from previous pipe
             if (input_file[i] != NULL) {
                 int fd = open(input_file[i], O_RDONLY);
                 if (fd < 0) { printf("No such file or directory\n"); fflush(stdout); _exit(1); }
-                dup2(fd, STDIN_FILENO); close(fd);
+                dup2(fd, STDIN_FILENO);
+                close(fd);
             } else if (i > 0) {
-                if (pipes[i-1][0] >= 0) { dup2(pipes[i-1][0], STDIN_FILENO); }
+                if (pipes[i-1][0] >= 0) dup2(pipes[i-1][0], STDIN_FILENO);
             }
 
-            // 4b) stdout: redirection or pipe to next command
+            // stdout: either redirected to file or to next pipe
             if (output_file[i] != NULL) {
                 int flags = O_WRONLY | O_CREAT | (append_mode[i] ? O_APPEND : O_TRUNC);
                 int fd = open(output_file[i], flags, 0644);
                 if (fd < 0) { printf("Unable to create file for writing\n"); fflush(stdout); _exit(1); }
-                dup2(fd, STDOUT_FILENO); close(fd);
+                dup2(fd, STDOUT_FILENO);
+                close(fd);
             } else if (i < n-1) {
-                if (pipes[i][1] >= 0) { dup2(pipes[i][1], STDOUT_FILENO); }
+                if (pipes[i][1] >= 0) dup2(pipes[i][1], STDOUT_FILENO);
             }
 
-            // 4c) close all pipe fds in child
-            for (int j=0;j<n-1;++j) {
-                if (pipes[j][0] >= 0) close(pipes[j][0]);
-                if (pipes[j][1] >= 0) close(pipes[j][1]);
+            // close all pipe fds in child
+            for (int j = 0; j < n - 1; ++j) {
+                if (pipes[j][0] >= 0) { close(pipes[j][0]); }
+                if (pipes[j][1] >= 0) { close(pipes[j][1]); }
             }
 
-            // 4d) if builtin, run it here (child), then exit
+            // builtin handling
             if (args_arr[i][0] && is_builtin(args_arr[i][0])) {
                 const char *cmd = args_arr[i][0];
-                if (strcmp(cmd, "reveal") == 0) reveal_from_args(args_arr[i]);
-                else if (strcmp(cmd, "hop") == 0) hop_from_args(args_arr[i]);
-                else if (strcmp(cmd, "log") == 0) log_from_args(args_arr[i]);
-                else if (strcmp(cmd, "echo") == 0) echo_from_args(args_arr[i]);
+
+                // Special-case: "log execute N" -> replace this child with the saved command
+                if (strcmp(cmd, "log") == 0 && args_arr[i][1] && strcmp(args_arr[i][1], "execute") == 0) {
+                    if (!args_arr[i][2]) {
+                        printf("log: execute requires an index.\n");
+                        fflush(stdout);
+                        _exit(1);
+                    }
+                    int user_index = atoi(args_arr[i][2]);
+                    if (user_index <= 0) {
+                        printf("log: invalid history index.\n");
+                        fflush(stdout);
+                        _exit(1);
+                    }
+
+                    // read history (up to 15 lines)
+                    char filepath[PATH_MAX];
+                    get_history_filepath(filepath, sizeof(filepath));
+                    char temp_history[15][1024];
+                    int count = 0;
+                    FILE *file = fopen(filepath, "r");
+                    if (file != NULL) {
+                        char line[1024];
+                        while (count < 15 && fgets(line, sizeof(line), file)) {
+                            line[strcspn(line, "\n")] = 0;
+                            if (strlen(line) == 0) continue;
+                            strncpy(temp_history[count], line, sizeof(temp_history[count]) - 1);
+                            temp_history[count][sizeof(temp_history[count]) - 1] = '\0';
+                            count++;
+                        }
+                        fclose(file);
+                    }
+
+                    if (user_index > count) {
+                        printf("log: invalid history index.\n");
+                        fflush(stdout);
+                        _exit(1);
+                    }
+
+                    int internal_index = count - user_index; // newest->oldest mapping
+                    char *command_to_run = temp_history[internal_index];
+
+                    // replace child with a shell that executes the saved command
+                    execl("/bin/sh", "sh", "-c", command_to_run, (char *)NULL);
+                    // if execl fails:
+                    perror("execl");
+                    _exit(127);
+                }
+
+                // non-execute builtins: run wrapper and exit
+                if (strcmp(cmd, "reveal") == 0) {
+                    reveal_from_args(args_arr[i]);
+                } else if (strcmp(cmd, "hop") == 0) {
+                    hop_from_args(args_arr[i]);
+                } else if (strcmp(cmd, "log") == 0) {
+                    log_from_args(args_arr[i]);
+                } else if (strcmp(cmd, "echo") == 0) {
+                    echo_from_args(args_arr[i]);
+                }
                 _exit(0);
             }
 
-            // 4e) external command
+            // external command
             if (args_arr[i][0] == NULL) _exit(0);
             execvp(args_arr[i][0], args_arr[i]);
-            // if execvp returns, it failed
+            // exec failed
             printf("Command not found!\n");
             fflush(stdout);
             _exit(1);
         } else {
             // ---- parent ----
             pids[i] = pid;
-            // parent can continue to next iteration
-
 
             // close pipe ends the parent doesn't need anymore
             if (i > 0) {
@@ -982,29 +1104,28 @@ void execute_pipeline(const char *line) {
         }
     }
 
-    // 5) parent: close all pipe fds (no longer needed)
-    for (int j=0;j<n-1;++j) {
+    // 5) parent: close remaining pipe fds
+    for (int j = 0; j < n - 1; ++j) {
         if (pipes[j][0] >= 0) close(pipes[j][0]);
         if (pipes[j][1] >= 0) close(pipes[j][1]);
     }
 
-    // 6) wait for children to finish
-    for (int i=0;i<n;++i) {
+    // 6) wait for children
+    for (int i = 0; i < n; ++i) {
         if (pids[i] > 0) {
             int status;
             waitpid(pids[i], &status, 0);
         }
     }
 
-    // 7) cleanup: free duplicated strings
-    for (int i=0;i<n;++i) {
-        for (int k=0; args_arr[i][k] != NULL; ++k) free(args_arr[i][k]);
+    // 7) cleanup duplicated strings
+    for (int i = 0; i < n; ++i) {
+        for (int k = 0; args_arr[i][k] != NULL; ++k) free(args_arr[i][k]);
         free(args_arr[i]);
         if (input_file[i]) free(input_file[i]);
         if (output_file[i]) free(output_file[i]);
     }
 }
-
 
 
 
