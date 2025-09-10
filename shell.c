@@ -12,6 +12,19 @@
 #include <errno.h>
 #include <ctype.h>
 
+/* ------------------- background job support ------------------- */
+
+#define MAX_JOBS 128
+struct job {
+    int job_num;
+    pid_t pid;
+    char *cmdline;    // strdup'd command line for display
+};
+
+static struct job jobs[MAX_JOBS];
+static int job_count = 0;
+static int next_job_num = 1;
+
 
 
 
@@ -470,15 +483,73 @@ void get_history_filepath(char* path_buffer, int size) {
 }
 
 
+/**
+ * MODIFIED: This is the corrected function.
+ * It now correctly parses the command line to check if 'log' appears as a command
+ * anywhere in a sequence or pipeline, not just at the beginning.
+ */
 void add_to_history(const char* command) {
+    // --- Step 1: Create a clean, modifiable copy of the command ---
+    
+    // This creates a buffer to hold a copy of the command string.
+    char command_copy[1024];
+    strncpy(command_copy, command, sizeof(command_copy) - 1);
+    command_copy[sizeof(command_copy) - 1] = '\0';
+    
+    // This removes any leading/trailing whitespace and newlines.
+    trim_inplace(command_copy);
 
-    char trimmed[1024];
-    strcpy(trimmed, command);
-    trimmed[strcspn(trimmed, "\n")] = '\0'; // Remove trailing newline
+    // --- Step 2: Parse the command line to check for 'log' as a command ---
 
-    if (strncmp(trimmed, "log",3) == 0 && (command[3] == ' ' || command[3] == '\0' || command[3] == '\n')) {
-        return;
+    // This is a temporary copy specifically for the parsing logic below,
+    // as strtok_r modifies the string it works on.
+    char parse_copy[1024];
+    strcpy(parse_copy, command_copy);
+
+    // These pointers are used by strtok_r to split the string safely.
+    char* saveptr_semicolon;
+    char* saveptr_pipe;
+
+    // This is the outer loop. It splits the entire command line by semicolons ';'.
+    // For a command like "echo a ; echo b | log", this will first get "echo a "
+    // and then " echo b | log".
+    char* sequential_command = strtok_r(parse_copy, ";", &saveptr_semicolon);
+    while (sequential_command != NULL) {
+        
+        // This is the inner loop. It takes each sequential command and splits
+        // it further by pipes '|'. For " echo b | log", it will first get " echo b "
+        // and then " log".
+        char* pipe_command = strtok_r(sequential_command, "|", &saveptr_pipe);
+        while (pipe_command != NULL) {
+
+            // Now we have a single "atomic" command chunk (e.g., " log").
+            // We need to find its first word.
+            char* first_word = pipe_command;
+            // This loop skips any leading spaces to find the start of the first word.
+            while (*first_word && isspace((unsigned char)*first_word)) {
+                first_word++;
+            }
+
+            // This is the crucial check.
+            // We see if the first word is exactly "log".
+            // `strncmp` checks the first 3 characters.
+            // The next character must be a space or the end of the string.
+            if (strncmp(first_word, "log", 3) == 0 && (isspace((unsigned char)first_word[3]) || first_word[3] == '\0')) {
+                // If we find 'log' as a command, we immediately give up and
+                // return, ensuring the command is NOT saved to history.
+                return;
+            }
+
+            // This gets the next piped command in the sequence.
+            pipe_command = strtok_r(NULL, "|", &saveptr_pipe);
+        }
+
+        // This gets the next sequential command in the sequence.
+        sequential_command = strtok_r(NULL, ";", &saveptr_semicolon);
     }
+    
+    // --- Step 3: If we get here, the command is valid. Save it to the file. ---
+    // (The rest of this function is your existing, correct logic for file I/O).
 
     char filepath[PATH_MAX];
     get_history_filepath(filepath, sizeof(filepath));
@@ -490,8 +561,6 @@ void add_to_history(const char* command) {
     if (file != NULL) {
         while (count < 15 && fgets(temp_history[count], 1024, file)) {
             temp_history[count][strcspn(temp_history[count], "\n")] = 0;
-            
-
             if (strlen(temp_history[count]) > 0) {
                 count++;
             }
@@ -499,10 +568,9 @@ void add_to_history(const char* command) {
         fclose(file);
     }
     
-    if (count > 0 && strcmp(temp_history[count - 1], trimmed) == 0) {
+    if (count > 0 && strcmp(temp_history[count - 1], command_copy) == 0) {
         return; 
     }
-
 
     file = fopen(filepath, "w");
     if (file == NULL) {
@@ -519,10 +587,9 @@ void add_to_history(const char* command) {
         fprintf(file, "%s\n", temp_history[i]);
     }
 
-    fprintf(file, "%s\n", command);
+    fprintf(file, "%s\n", command_copy);
     fclose(file);
 }
-
 
 void parse_log() {
     char filepath[1024];
@@ -864,6 +931,171 @@ void run_builtin_redirection(char* command, char *args[], char *input_file, char
     if (saved_stdin >= 0) { dup2(saved_stdin, STDIN_FILENO); close(saved_stdin); }
     if (saved_stdout >= 0) { dup2(saved_stdout, STDOUT_FILENO); close(saved_stdout); }
 }
+
+
+
+
+
+
+
+
+/* add job to table, returns 0 on success, -1 on failure */
+static int add_job(pid_t pid, const char *cmdline) {
+    if (job_count >= MAX_JOBS) return -1;
+    jobs[job_count].job_num = next_job_num++;
+    jobs[job_count].pid = pid;
+    jobs[job_count].cmdline = strdup(cmdline ? cmdline : "");
+    job_count++;
+    return job_count - 1;
+}
+
+/* remove job at index i (0 <= i < job_count) */
+static void remove_job_by_index(int i) {
+    if (i < 0 || i >= job_count) return;
+    free(jobs[i].cmdline);
+    for (int j = i; j + 1 < job_count; ++j) {
+        jobs[j] = jobs[j+1];
+    }
+    job_count--;
+}
+
+
+
+/* check background jobs for completion; call before printing prompt */
+void check_jobs(void) {
+    for (int i = 0; i < job_count; ++i) {
+        int status;
+        pid_t r = waitpid(jobs[i].pid, &status, WNOHANG);
+        if (r == 0) {
+            /* still running */
+            continue;
+        } else if (r == -1) {
+            /* error (maybe no such process) -> remove job */
+            fprintf(stderr, "%s with pid %d exited abnormally\n",
+                    jobs[i].cmdline ? jobs[i].cmdline : "job", jobs[i].pid);
+            remove_job_by_index(i);
+            i--; // adjust index
+        } else {
+            /* child exited */
+            if (WIFEXITED(status)) {
+                printf("%s with pid %d exited normally\n",
+                       jobs[i].cmdline ? jobs[i].cmdline : "job", jobs[i].pid);
+            } else {
+                printf("%s with pid %d exited abnormally\n",
+                       jobs[i].cmdline ? jobs[i].cmdline : "job", jobs[i].pid);
+            }
+            fflush(stdout);
+            remove_job_by_index(i);
+            i--; /* adjust index after removal */
+        }
+    }
+}
+
+/*
+ * launch_background:
+ *   args[]        -- argv style array (must be NULL terminated)
+ *   input_file    -- input redirection path or NULL
+ *   output_file   -- output redirection path or NULL
+ *   append_mode   -- 0 truncate (>) 1 append (>>)
+ *   cmdline       -- printable command line (for job table & display)
+ *
+ * Returns 0 on success (job created), -1 on failure.
+ *
+ * This forks a child and does NOT wait. The child:
+ *  - defaults signals to SIG_DFL
+ *  - disconnects STDIN by redirecting it to /dev/null
+ *  - applies input/output redirection (if any)
+ *  - runs builtin (via run_builtin_redirection) or execvp for external
+ *
+ * The parent prints `[jobnum] pid` and stores the job in the table.
+ */
+int launch_background(char *args[], char *input_file, char *output_file, int append_mode, const char *cmdline) {
+    if (args == NULL || args[0] == NULL) return -1;
+
+    pid_t pid = fork();
+    if (pid < 0) {
+        perror("fork failed");
+        return -1;
+    }
+
+    if (pid == 0) {
+        /* child */
+        /* restore default signals for the child */
+        signal(SIGINT, SIG_DFL);
+        signal(SIGTSTP, SIG_DFL);
+        signal(SIGQUIT, SIG_DFL);
+
+        /* 1) disconnect stdin so background jobs cannot read from the terminal */
+        int devnull = open("/dev/null", O_RDONLY);
+        if (devnull >= 0) {
+            dup2(devnull, STDIN_FILENO);
+            close(devnull);
+        }
+
+        /* 2) apply input redirection (if requested) */
+        if (input_file != NULL) {
+            int in_fd = open(input_file, O_RDONLY);
+            if (in_fd < 0) {
+                printf("No such file or directory\n");
+                fflush(stdout);
+                _exit(1);
+            }
+            if (dup2(in_fd, STDIN_FILENO) < 0) {
+                perror("dup2");
+                close(in_fd);
+                _exit(1);
+            }
+            close(in_fd);
+        }
+
+        /* 3) apply output redirection (if requested) */
+        if (output_file != NULL) {
+            int flags = O_WRONLY | O_CREAT | (append_mode ? O_APPEND : O_TRUNC);
+            int out_fd = open(output_file, flags, 0644);
+            if (out_fd < 0) {
+                printf("Unable to create file for writing\n");
+                fflush(stdout);
+                _exit(1);
+            }
+            if (dup2(out_fd, STDOUT_FILENO) < 0) {
+                perror("dup2");
+                close(out_fd);
+                _exit(1);
+            }
+            close(out_fd);
+        }
+
+        /* 4) execute builtin or external */
+        if (is_builtin(args[0])) {
+            /* run builtin inside the child; this won't affect parent shell state */
+            run_builtin_redirection(NULL, args, NULL, NULL, 0);
+            _exit(0);
+        } else {
+            execvp(args[0], args);
+            /* exec failed */
+            printf("Command not found!\n");
+            fflush(stdout);
+            _exit(127);
+        }
+
+    } else {
+        /* parent: record job and print job info */
+        int idx = add_job(pid, cmdline ? cmdline : args[0]);
+        if (idx < 0) {
+            /* unable to add job, but we still don't wait */
+            printf("[%d] %d\n", next_job_num - 1, pid);
+            fflush(stdout);
+            return 0; /* started but couldn't save */
+        } else {
+            printf("[%d] %d\n", jobs[idx].job_num, jobs[idx].pid);
+            fflush(stdout);
+            return 0;
+        }
+    }
+}
+
+
+
 
 
 
@@ -1241,6 +1473,18 @@ void process_command(char* command_string) {
 
     args[i] = NULL;
 
+
+
+
+    int background = 0;
+    if (i > 0 && strcmp(args[i-1], "&") == 0) {
+        background = 1;
+        args[i-1] = NULL; // remove '&' from argv
+    }
+
+
+
+
     // Check for the exit command.
     if (args[0] != NULL && strcmp(args[0], "exit") == 0) {
         // We save history here before exiting.
@@ -1250,9 +1494,12 @@ void process_command(char* command_string) {
 
     if (args[0] == NULL) {
         return;
-    }
-        
-    else {
+    } 
+    
+    if (background) {
+        // provide a printable commandline to store (you can use original command string).
+        launch_background(args, input_file, output_file, append_mode, command_string);
+    } else {
          // Execute any other command.
         if (is_builtin(args[0])) {
             run_builtin_redirection(args[0], args, input_file, output_file, append_mode);
@@ -1359,7 +1606,7 @@ int main() {
             strcpy(display_path, cwd);
         }
         
-
+        check_jobs();
 
         printf("<%s@%s:%s> ", user_name, host_name, display_path);
 
