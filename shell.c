@@ -689,12 +689,20 @@ void log_from_args(char *args[]) {
 
     // This checks if the user provided arguments like "purge" or "execute".
     if (args[1] == NULL) {
-        // ... (your existing code for printing the log is correct) ...
+        FILE *file = fopen(filepath, "r");
+        if (file == NULL) return;
+        char line[1024];
+        while (fgets(line, sizeof(line), file)) {
+        line[strcspn(line, "\n")] = 0;
+        if (strlen(line) > 0) printf("%s\n", line);
+        }
+        fclose(file);
         return;
     }
 
     if (strcmp(args[1], "purge") == 0) {
-        // ... (your existing code for purge is correct) ...
+        fclose(fopen(filepath, "w"));
+        printf("History purged.\n");
         return;
     }
 
