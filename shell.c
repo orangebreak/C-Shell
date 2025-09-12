@@ -11,20 +11,61 @@
 #include <fcntl.h>    // For open() and its flags like O_RDONLY
 #include <errno.h>
 #include <ctype.h>
+#include <signal.h>
+
 
 /* ------------------- background job support ------------------- */
 
 #define MAX_JOBS 128
+enum job_state { JOB_RUNNING=0, JOB_STOPPED=1 };
+
 struct job {
     int job_num;
     pid_t pid;
-    char *cmdline;    // strdup'd command line for display
+    char *cmdline;   // strdup'd printable commandline
+    enum job_state state;
 };
 
 static struct job jobs[MAX_JOBS];
 static int job_count = 0;
 static int next_job_num = 1;
 
+
+
+
+/* current foreground process group id; 0 if none */
+static pid_t fg_pgid = 0;
+
+/* flags set by signal handlers (sig_atomic_t is safe in handlers) */
+volatile sig_atomic_t sigchld_flag = 0;
+volatile sig_atomic_t sigint_flag  = 0;
+volatile sig_atomic_t sigtstp_flag = 0;
+
+
+
+static void sigchld_handler(int signo) {
+    (void)signo;
+    sigchld_flag = 1; /* non-blocking signal: mark for later reap */
+}
+
+// static void sigint_handler(int signo) {
+//     (void)signo;
+//     if (fg_pgid > 0) {
+//         /* send SIGINT to foreground process group */
+//         kill(-fg_pgid, SIGINT);
+//     }
+//     /* set flag so main can notice (optional) */
+//     sigint_flag = 1;
+// }
+
+// static void sigtstp_handler(int signo) {
+//     (void)signo;
+//     if (fg_pgid > 0) {
+//         /* send SIGTSTP to foreground process group */
+//         kill(-fg_pgid, SIGTSTP);
+//     }
+//     sigtstp_flag = 1;
+// }
 
 
 
@@ -678,9 +719,17 @@ int is_builtin(const char *cmd) {
     return (
         strcmp(cmd, "hop") == 0  ||
         strcmp(cmd, "reveal") == 0 ||
-        strcmp(cmd, "log") == 0
+        strcmp(cmd, "log") == 0 ||
+        strcmp(cmd, "activities") == 0 ||
+        strcmp(cmd, "ping") == 0
     );
 }
+
+
+
+
+
+
 
 
 
@@ -872,6 +921,8 @@ void log_from_args(char *args[]) {
 
 
 
+void activities_cmd(void);
+void ping_cmd(char *args[]);
 
 // Updated run_builtin_redirection: accepts either a command name (command!=NULL) or args[]
 void run_builtin_redirection(char* command, char *args[], char *input_file, char *output_file, int append_mode) {
@@ -916,8 +967,12 @@ void run_builtin_redirection(char* command, char *args[], char *input_file, char
         if (args) hop_from_args(args); else parse_hop();
     } else if (strcmp(cmd, "reveal") == 0) {
         if (args) reveal_from_args(args); else parse_reveal();
+    } else if (cmd && strcmp(cmd, "ping") == 0) {
+        ping_cmd(args);
     } else if (strcmp(cmd, "log") == 0) {
         if (args) log_from_args(args); else parse_log();
+    } else if (args && strcmp(args[0], "activities") == 0) {
+        activities_cmd();
     } else if (strcmp(cmd, "echo") == 0) {
         if (args) echo_from_args(args); else {
             // fallback: simple lexer-based echo (if you have one), else nothing
@@ -939,15 +994,33 @@ void run_builtin_redirection(char* command, char *args[], char *input_file, char
 
 
 
+/* return the index in jobs[] for the given child pid, or -1 if not found */
+static int find_job_index_by_pid(pid_t pid) {
+    if (pid <= 0) return -1;
+    for (int i = 0; i < job_count; ++i) {
+        if (jobs[i].pid == pid) return i;
+    }
+    return -1;
+}
+
+
+
+
+
+
 /* add job to table, returns 0 on success, -1 on failure */
 static int add_job(pid_t pid, const char *cmdline) {
     if (job_count >= MAX_JOBS) return -1;
     jobs[job_count].job_num = next_job_num++;
     jobs[job_count].pid = pid;
     jobs[job_count].cmdline = strdup(cmdline ? cmdline : "");
+    jobs[job_count].state = JOB_RUNNING;
     job_count++;
     return job_count - 1;
 }
+
+
+
 
 /* remove job at index i (0 <= i < job_count) */
 static void remove_job_by_index(int i) {
@@ -971,8 +1044,8 @@ void check_jobs(void) {
             continue;
         } else if (r == -1) {
             /* error (maybe no such process) -> remove job */
-            fprintf(stderr, "%s with pid %d exited abnormally\n",
-                    jobs[i].cmdline ? jobs[i].cmdline : "job", jobs[i].pid);
+            printf("%s with pid %d exited abnormally\n",
+                jobs[i].cmdline ? jobs[i].cmdline : "job", (int)jobs[i].pid);
             remove_job_by_index(i);
             i--; // adjust index
         } else {
@@ -1025,6 +1098,11 @@ int launch_background(char *args[], char *input_file, char *output_file, int app
         signal(SIGTSTP, SIG_DFL);
         signal(SIGQUIT, SIG_DFL);
 
+        /* make child leader of new pg (avoid race by doing it in child) */
+        if (setpgid(0, 0) < 0) {
+            /* ignore errors - best-effort */
+        }
+
         /* 1) disconnect stdin so background jobs cannot read from the terminal */
         int devnull = open("/dev/null", O_RDONLY);
         if (devnull >= 0) {
@@ -1065,32 +1143,31 @@ int launch_background(char *args[], char *input_file, char *output_file, int app
             close(out_fd);
         }
 
-        /* 4) execute builtin or external */
+
         if (is_builtin(args[0])) {
-            /* run builtin inside the child; this won't affect parent shell state */
             run_builtin_redirection(NULL, args, NULL, NULL, 0);
             _exit(0);
-        } else {
-            execvp(args[0], args);
-            /* exec failed */
-            printf("Command not found!\n");
-            fflush(stdout);
-            _exit(127);
         }
 
+        execvp(args[0], args);
+        printf("Command not found!\n");
+        fflush(stdout);
+        _exit(127);
     } else {
         /* parent: record job and print job info */
+        setpgid(pid, pid); // best-effort; parent puts child in its own pg
         int idx = add_job(pid, cmdline ? cmdline : args[0]);
         if (idx < 0) {
             /* unable to add job, but we still don't wait */
-            printf("[%d] %d\n", next_job_num - 1, pid);
+            printf("[%d] %d\n", next_job_num - 1, (int)pid);
             fflush(stdout);
             return 0; /* started but couldn't save */
         } else {
             printf("[%d] %d\n", jobs[idx].job_num, jobs[idx].pid);
-            fflush(stdout);
-            return 0;
         }
+
+        fflush(stdout);
+        return 0;
     }
 }
 
@@ -1500,16 +1577,85 @@ void process_command(char* command_string) {
         // provide a printable commandline to store (you can use original command string).
         launch_background(args, input_file, output_file, append_mode, command_string);
     } else {
-         // Execute any other command.
+
+        // --- THIS IS THE NEW LOGIC FOR FOREGROUND JOBS ---
         if (is_builtin(args[0])) {
+            // --- TRACK 1: BUILT-IN COMMAND ---
+            // If the command is a built-in, we must run it directly in the
+            // main shell process. We call your `run_builtin_redirection` function
+            // to handle this. It will temporarily redirect stdin/stdout if needed,
+            // run the built-in (e.g., hop_from_args), and then restore everything.
             run_builtin_redirection(args[0], args, input_file, output_file, append_mode);
         } else {
-            execute_command(args, input_file, output_file, append_mode);
+            // This line forks a new process, just like your `execute_command` does.
+            pid_t pid = fork();
+            if (pid < 0) {
+                perror("fork");
+                return;
+            }
+
+            if (pid == 0) {
+                // ---- CHILD PROCESS ----
+                // The child process must put itself into a new process group.
+                // The parent will use this group ID to signal it.
+                setpgid(0, 0);
+                
+                // The child must give itself control of the terminal to run in the foreground.
+                tcsetpgrp(STDIN_FILENO, getpgrp());
+        
+                // The child must restore the default signal behaviors so it can be
+                // terminated by Ctrl-C or stopped by Ctrl-Z.
+                signal(SIGINT, SIG_DFL);
+                signal(SIGTSTP, SIG_DFL);
+                signal(SIGQUIT, SIG_DFL);
+        
+                // This is your existing execution logic, which is correct.
+                execute_command(args, input_file, output_file, append_mode);
+                // We must exit if execvp fails.
+                exit(1);
+            } else {
+                // ---- PARENT PROCESS (THE SHELL) ----
+                // This is a safety measure to ensure the child is in the correct process group.
+                setpgid(pid, pid);
+        
+                // We tell the shell that the child's process group is now in the foreground.
+                // Your signal handlers will use this `fg_pgid` variable.
+                fg_pgid = pid;
+        
+                // This is the most important line. We wait for the child process.
+                // `WUNTRACED` is a special flag that tells waitpid: "Wake up and return
+                // not only if the child terminates, but also if it is STOPPED by a signal."
+                int status;
+                waitpid(pid, &status, WUNTRACED);
+        
+                // After the child stops or terminates, the shell MUST take back control of the terminal.
+                tcsetpgrp(STDIN_FILENO, getpgrp());
+                
+                // We reset the foreground pgid, since the prompt is now active.
+                fg_pgid = 0;
+        
+                // This block checks *how* the child process stopped.
+                // `WIFSTOPPED(status)` will be true if the user pressed Ctrl-Z.
+                if (WIFSTOPPED(status)) {
+                    // The process was stopped. We must now add it to the job list.
+                    int job_idx = add_job(pid, command_string);
+                    if (job_idx >= 0) {
+                        // We update its state to JOB_STOPPED.
+                        jobs[job_idx].state = JOB_STOPPED;
+                        // And we print the required message.
+                        printf("\n[%d] Stopped %s\n", jobs[job_idx].job_num, jobs[job_idx].cmdline);
+                        fflush(stdout);
+                    }
+                }
+                // If it wasn't stopped, it terminated, so we don't need to add it to the job list.
+            }
         }
     } 
    
 
 }
+
+
 
 
 
@@ -1561,11 +1707,245 @@ void process_sequential_commands(char* line) {
 
 
 
+/* helper: get the "command name" (first token) from a stored cmdline.
+   Returns a pointer to a static buffer (overwritten on each call). */
+   static const char *job_cmd_name(const char *cmdline) {
+    static char buf[1024];
+    if (!cmdline || cmdline[0] == '\0') { buf[0] = '\0'; return buf; }
+    // copy up to first whitespace
+    size_t i = 0;
+    while (cmdline[i] != '\0' && !isspace((unsigned char)cmdline[i]) && i + 1 < sizeof(buf)) {
+        buf[i] = cmdline[i];
+        i++;
+    }
+    buf[i] = '\0';
+    return buf;
+}
+
+
+
+/* comparator for qsort: compare two job pointers by command name lexicographically */
+static int job_ptr_cmp(const void *a, const void *b) {
+    const struct job * const *pa = (const struct job * const *)a;
+    const struct job * const *pb = (const struct job * const *)b;
+    const char *na = job_cmd_name((*pa)->cmdline);
+    const char *nb = job_cmd_name((*pb)->cmdline);
+    return strcmp(na, nb);
+}
+
+
+
+/* activities_cmd: prune terminated jobs, sort remaining by command name,
+   print in required format: [pid] : command_name - State  */
+   void activities_cmd(void) {
+    if (job_count == 0) {
+        // nothing to print
+        return;
+    }
+
+    // 1) Prune terminated jobs first.
+    // We'll loop over jobs and call waitpid(pid, &status, WNOHANG).
+    // If a process terminated (WIFEXITED or WIFSIGNALED), remove it
+    // from the table. If it stopped (WIFSTOPPED) or running, keep it.
+    for (int i = 0; i < job_count; ++i) {
+        int status;
+        pid_t r = waitpid(jobs[i].pid, &status, WNOHANG);
+        if (r == 0) {
+            // still running / no status change
+            continue;
+        } else if (r == -1) {
+            // treat as terminated/invalid -> remove job
+            // we will print nothing here; check_jobs() normally notifies
+            remove_job_by_index(i);
+            i--; // adjust index after removal
+            continue;
+        } else {
+            // got a status for this pid (r == jobs[i].pid)
+            if (WIFEXITED(status) || WIFSIGNALED(status)) {
+                // job finished -> remove from list
+                remove_job_by_index(i);
+                i--; // adjust index after removal
+                continue;
+            } else if (WIFSTOPPED(status)) {
+                // child's state changed to stopped; mark it stopped
+                jobs[i].state = JOB_STOPPED;
+                // keep it in job list (will be printed as stopped)
+            } else if (WIFCONTINUED(status)) {
+                // resumed
+                jobs[i].state = JOB_RUNNING;
+            } else {
+                // no change we care about; continue
+            }
+        }
+    }
+
+    if (job_count == 0) return; // after pruning nothing left
+
+    // 2) Build an array of pointers to remaining jobs for sorting.
+    struct job *ptrs[MAX_JOBS];
+    int n = job_count;
+    for (int i = 0; i < n; ++i) ptrs[i] = &jobs[i];
+
+    // 3) Sort by command name (lexicographic).
+    qsort(ptrs, n, sizeof(ptrs[0]), job_ptr_cmp);
+
+    // 4) Print each entry in required format:
+    //    [pid] : command_name - State
+    for (int i = 0; i < n; ++i) {
+        const char *cmdname = job_cmd_name(ptrs[i]->cmdline);
+        if (cmdname[0] == '\0') {
+            // fallback: if empty, print entire cmdline or "job"
+            if (ptrs[i]->cmdline && ptrs[i]->cmdline[0] != '\0') {
+                // extract first token fallback
+                const char *s = ptrs[i]->cmdline;
+                // if there's whitespace, show up to it; otherwise whole string
+                char tmp[1024];
+                size_t j = 0;
+                while (*s && !isspace((unsigned char)*s) && j + 1 < sizeof(tmp)) tmp[j++] = *s++;
+                tmp[j] = '\0';
+                printf("[%d] : %s - %s\n", (int)ptrs[i]->pid, tmp,
+                       (ptrs[i]->state == JOB_RUNNING) ? "Running" : "Stopped");
+            } else {
+                printf("[%d] : %s - %s\n", (int)ptrs[i]->pid, "job",
+                       (ptrs[i]->state == JOB_RUNNING) ? "Running" : "Stopped");
+            }
+        } else {
+            printf("[%d] : %s - %s\n", (int)ptrs[i]->pid, cmdname,
+                   (ptrs[i]->state == JOB_RUNNING) ? "Running" : "Stopped");
+        }
+    }
+    fflush(stdout);
+}
+
+
+
+
+
+
+
+
+
+
+void ping_cmd(char *args[]) {
+    if (!args || !args[1] || !args[2]) {
+        printf("Invalid syntax!\n");
+        fflush(stdout);
+        return;
+    }
+
+    char *endptr = NULL;
+    long pid_val = strtol(args[1], &endptr, 10);
+    if (*endptr != '\0') {
+        printf("Invalid syntax!\n");
+        fflush(stdout);
+        return;
+    }
+
+    long sig_val = strtol(args[2], &endptr, 10);
+    if (*endptr != '\0') {
+        printf("Invalid syntax!\n");
+        fflush(stdout);
+        return;
+    }
+
+    int actual_sig = (int)(sig_val % 32);
+    if (actual_sig < 0) actual_sig += 32;
+
+    pid_t target = (pid_t)pid_val;
+
+    errno = 0;
+    if (kill(target, actual_sig) == 0) {
+        printf("Sent signal %ld to process with pid %ld\n", sig_val, pid_val);
+        fflush(stdout);
+
+        /* Immediately update job table if we track this pid */
+        int idx = find_job_index_by_pid(target);
+        if (idx >= 0) {
+            if (actual_sig == SIGSTOP || actual_sig == SIGTSTP) {
+                jobs[idx].state = JOB_STOPPED;
+            } else if (actual_sig == SIGCONT) {
+                jobs[idx].state = JOB_RUNNING;
+            }
+        }
+
+        return;
+    }
+
+    /* If kill failed, check errno */
+    if (errno == ESRCH) {
+        printf("No such process found\n");
+        fflush(stdout);
+        return;
+    }
+
+    /* Try sending to process group (negative pid) as a fallback */
+    errno = 0;
+    if (kill(-target, actual_sig) == 0) {
+        printf("Sent signal %ld to process with pid %ld\n", sig_val, pid_val);
+        fflush(stdout);
+        int idx = find_job_index_by_pid(target);
+        if (idx >= 0) {
+            if (actual_sig == SIGSTOP || actual_sig == SIGTSTP) {
+                jobs[idx].state = JOB_STOPPED;
+            } else if (actual_sig == SIGCONT) {
+                jobs[idx].state = JOB_RUNNING;
+            }
+        }
+        return;
+    }
+
+    if (errno == ESRCH) {
+        printf("No such process found\n");
+    } else {
+        printf("Failed to send signal: %s\n", strerror(errno));
+    }
+    fflush(stdout);
+}
+
+
+
+
+
+
+
+
+
+
 int main() {
-    //printf("--- MY SHELL IS STARTING ---\n");
-    signal(SIGINT, SIG_IGN);
-    signal(SIGTSTP, SIG_IGN);
-    signal(SIGQUIT, SIG_IGN);
+    if (isatty(STDIN_FILENO)) {
+        /* Attempt to set up job control only if we have a real terminal. */
+        pid_t shell_pid = getpid();
+
+        /* Try to make shell a process-group leader. This is "best-effort".
+           Do NOT exit if setpgid fails (some test environments return EPERM).
+           We ignore EPERM/EACCES (not fatal); log only on unexpected errno. */
+        if (setpgid(shell_pid, shell_pid) < 0) {
+            if (errno != EPERM && errno != EACCES && errno != EINVAL) {
+                perror("setpgid");
+            } /* otherwise ignore */
+        }
+
+        /* Try to put shell in the foreground of the terminal. If tcsetpgrp
+           fails, don't abort; tests will still proceed. */
+        if (tcsetpgrp(STDIN_FILENO, getpgrp()) < 0) {
+            /* Optional: debug print, but do not exit */
+            /* perror("tcsetpgrp"); */
+        }
+
+        /* Shell should ignore interactive signals; children will get defaults. */
+        signal(SIGINT, SIG_IGN);
+        signal(SIGTSTP, SIG_IGN);
+        signal(SIGTTIN, SIG_IGN);
+        signal(SIGTTOU, SIG_IGN);
+
+        struct sigaction sa;
+        memset(&sa, 0, sizeof(sa));
+        sa.sa_handler = sigchld_handler;
+        sa.sa_flags = SA_RESTART | SA_NOCLDSTOP;
+        sigaction(SIGCHLD, &sa, NULL);
+    }
+
+    
 
     char host_name[256];
     gethostname(host_name, 256);
@@ -1582,15 +1962,14 @@ int main() {
         // Provide a default name if the lookup fails
         strcpy(user_name, "user"); 
     }
-    
-    // used this printf statements for deubgging
-    // printf("user name: %s\n", user_name);
-    // printf("host name: %s\n", host_name);
 
     
     get_path(shell_home_path, sizeof(shell_home_path));
 
+
     while (1) {
+        check_jobs();
+
         char cwd[1024];
         get_path(cwd, sizeof(cwd));
 
@@ -1616,6 +1995,17 @@ int main() {
         if (fgets(input, sizeof(input), stdin) == NULL) {
             printf("logout\n");
             fflush(stdout);
+
+            // --- THIS IS THE NEW LOGIC FOR CTRL-D ---
+            // This loop iterates through all the jobs in your existing `jobs` array.
+            for (int i = 0; i < job_count; ++i) {
+                // This line sends signal 9 (SIGKILL) to each background job's process ID.
+                // SIGKILL is a special signal that cannot be caught or ignored; it guarantees
+                // that the process will be terminated. This cleans up all children.
+                kill(jobs[i].pid, SIGKILL);
+            }
+            // --- END OF NEW LOGIC ---
+
             break;
         }
 
@@ -1635,6 +2025,11 @@ int main() {
 
         // 3. Add the clean, original command to history BEFORE processing it.
         add_to_history(command);
+
+
+        // call check_jobs() now (so results printed before parsing)
+        check_jobs();
+
 
         process_sequential_commands(command);
         
