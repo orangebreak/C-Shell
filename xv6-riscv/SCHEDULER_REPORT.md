@@ -196,18 +196,6 @@ if (weight > 0) {
 ✅ **Build System**: Seamless switching between scheduling policies
 ✅ **Verification**: Logging confirms correct lowest-vRuntime selection
 
-### Key Achievements
-
-1. **Functional CFS Implementation**: The scheduler correctly selects processes with lowest vRuntime and updates vRuntime proportional to weights
-
-2. **Detailed Logging**: The logging system provides clear visibility into:
-   - All runnable processes and their vRuntime values
-   - Which process is selected and why  
-   - vRuntime progression over time
-
-3. **Multi-Scheduler Support**: Successfully implemented three different scheduling algorithms with easy switching
-
-4. **Robust Implementation**: Added proper error handling and bounds checking for edge cases
 
 ### Performance Insights
 
