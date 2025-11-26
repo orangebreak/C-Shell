@@ -1,0 +1,15 @@
+rm -f main.o utils.o tokenizer.o builtin.o jobs.o pipeline.o history.o fg_bg.o shell.out
+gcc -Wall -Wextra -std=c99 -g -Iinclude -c src/main.c
+gcc -Wall -Wextra -std=c99 -g -Iinclude -c src/utils.c
+gcc -Wall -Wextra -std=c99 -g -Iinclude -c src/tokenizer.c
+gcc -Wall -Wextra -std=c99 -g -Iinclude -c src/builtin.c
+src/builtin.c: In function 'cmpstr_case_insensitive':
+src/builtin.c:100:12: warning: implicit declaration of function 'strcasecmp'; did you mean 'strncmp'? [-Wimplicit-function-declaration]
+  100 |     return strcasecmp(s1, s2);
+      |            ^~~~~~~~~~
+      |            strncmp
+gcc -Wall -Wextra -std=c99 -g -Iinclude -c src/jobs.c
+gcc -Wall -Wextra -std=c99 -g -Iinclude -c src/pipeline.c
+gcc -Wall -Wextra -std=c99 -g -Iinclude -c src/history.c
+gcc -Wall -Wextra -std=c99 -g -Iinclude -c src/fg_bg.c
+gcc -Wall -Wextra -std=c99 -g -Iinclude -o shell.out main.o utils.o tokenizer.o builtin.o jobs.o pipeline.o history.o fg_bg.o

@@ -1,0 +1,150 @@
+{
+    "testcase": {
+        "section": "B.3",
+        "description": "Tests that `log` stores commands that are duplicates but not sequential, while ignoring sequential duplicates.",
+        "cmds": [
+            {
+                "expect_exit": false,
+                "cmd": "hop a",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "cmd": "hop b",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "cmd": "hop a",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "cmd": "log",
+                "sequential_outputs": [
+                    {
+                        "text": "hop a",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop b",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop a",
+                        "is_re": false,
+                        "negative_match": false
+                    }
+                ],
+                "nonsequential_outputs": [],
+                "ignore_output": false,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "cmd": "hop a",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "cmd": "log",
+                "sequential_outputs": [
+                    {
+                        "text": "hop a",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop b",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop a",
+                        "is_re": false,
+                        "negative_match": false
+                    }
+                ],
+                "nonsequential_outputs": [],
+                "ignore_output": false,
+                "cwd_after": null
+            }
+        ],
+        "timeout": 2.0,
+        "strict_prompt": false,
+        "requires_test_folder": false
+    },
+    "events": [
+        {
+            "time": "2025-11-20T08:00:11.780032+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-20T08:00:11.780154+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, cmd='hop a', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-20T08:00:11.844388+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-20T08:00:11.844505+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-20T08:00:11.844566+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, cmd='hop b', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-20T08:00:11.905594+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-20T08:00:11.905987+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-20T08:00:11.906210+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, cmd='hop a', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-20T08:00:15.238774+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-20T08:00:15.239269+05:30",
+            "type": "timeout",
+            "details": "Timed out waiting for prompt (limit: 2.0s)"
+        },
+        {
+            "time": "2025-11-20T08:00:19.021882+05:30",
+            "type": "error",
+            "details": "Error while reading child's final output: Timeout exceeded.\n<pexpect.pty_spawn.spawn object at 0x78d7426af8c0>\ncommand: /usr/bin/docker\nargs: [b'/usr/bin/docker', b'run', b'--name', b'tester_9f07592eb012404c94c4a3038e727073', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpywaf40h0:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\nbuffer (last 100 chars): '<osnuser@osntesting:~> '\nbefore (last 100 chars): '<osnuser@osntesting:~> '\nafter: <class 'pexpect.exceptions.TIMEOUT'>\nmatch: None\nmatch_index: None\nexitstatus: None\nflag_eof: False\npid: 4162790\nchild_fd: 66\nclosed: False\ntimeout: 2.0\ndelimiter: <class 'pexpect.exceptions.EOF'>\nlogfile: <tester.FlexibleIO object at 0x78f014e2a5c0>\nlogfile_read: None\nlogfile_send: None\nmaxread: 2000\nignorecase: False\nsearchwindowsize: None\ndelaybeforesend: 0.05\ndelayafterclose: 0.1\ndelayafterterminate: 0.1\nsearcher: searcher_re:\n    0: EOF"
+        }
+    ],
+    "raw_log": "##### START RAW OUTPUT #####\n<osnuser@osntesting:~> hop a\nNo such directory!\r\n<osnuser@osntesting:~> hop b\nNo such directory!\r\n<osnuser@osntesting:~> hop a\nNo such directory!\r\n<osnuser@osntesting:~> ",
+    "py_log": "2025-11-20 08:00:11,439 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - INFO - Spawned child:\n    <pexpect.pty_spawn.spawn object at 0x78d7426af8c0>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_9f07592eb012404c94c4a3038e727073', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpywaf40h0:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: None\n    match: None\n    match_index: None\n    exitstatus: None\n    flag_eof: False\n    pid: 4162790\n    child_fd: 66\n    closed: False\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x78f014e2a5c0>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-20 08:00:11,780 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:00:11.780032+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-20 08:00:11,780 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:00:11.780154+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, cmd='hop a', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-20 08:00:11,844 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:00:11.844388+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-20 08:00:11,844 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:00:11.844505+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-20 08:00:11,844 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:00:11.844566+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, cmd='hop b', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-20 08:00:11,905 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:00:11.905594+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-20 08:00:11,906 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:00:11.905987+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-20 08:00:11,906 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:00:11.906210+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, cmd='hop a', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-20 08:00:15,238 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:00:15.238774+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-20 08:00:15,239 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:00:15.239269+05:30\",\n        \"type\": \"timeout\",\n        \"details\": \"Timed out waiting for prompt (limit: 2.0s)\"\n    }\n2025-11-20 08:00:15,239 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - INFO - Exit event received, raising ChildProcessExited\n2025-11-20 08:00:19,022 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:00:19.021882+05:30\",\n        \"type\": \"error\",\n        \"details\": \"Error while reading child's final output: Timeout exceeded.\\n<pexpect.pty_spawn.spawn object at 0x78d7426af8c0>\\ncommand: /usr/bin/docker\\nargs: [b'/usr/bin/docker', b'run', b'--name', b'tester_9f07592eb012404c94c4a3038e727073', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpywaf40h0:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\\nbuffer (last 100 chars): '<osnuser@osntesting:~> '\\nbefore (last 100 chars): '<osnuser@osntesting:~> '\\nafter: <class 'pexpect.exceptions.TIMEOUT'>\\nmatch: None\\nmatch_index: None\\nexitstatus: None\\nflag_eof: False\\npid: 4162790\\nchild_fd: 66\\nclosed: False\\ntimeout: 2.0\\ndelimiter: <class 'pexpect.exceptions.EOF'>\\nlogfile: <tester.FlexibleIO object at 0x78f014e2a5c0>\\nlogfile_read: None\\nlogfile_send: None\\nmaxread: 2000\\nignorecase: False\\nsearchwindowsize: None\\ndelaybeforesend: 0.05\\ndelayafterclose: 0.1\\ndelayafterterminate: 0.1\\nsearcher: searcher_re:\\n    0: EOF\"\n    }\n2025-11-20 08:00:19,531 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Force removed container tester_9f07592eb012404c94c4a3038e727073\n2025-11-20 08:00:19,531 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - INFO - Finished running testcase. Child info at exit:\n    <pexpect.pty_spawn.spawn object at 0x78d7426af8c0>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_9f07592eb012404c94c4a3038e727073', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpywaf40h0:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): '<osnuser@osntesting:~> '\n    before (last 100 chars): '<osnuser@osntesting:~> '\n    after: <class 'pexpect.exceptions.TIMEOUT'>\n    match: None\n    match_index: None\n    exitstatus: None\n    flag_eof: False\n    pid: 4162790\n    child_fd: 66\n    closed: False\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x78f014e2a5c0>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-20 08:00:19,536 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - INFO - Cleaned up temp_dir: /tmp/tmpywaf40h0\n"
+}

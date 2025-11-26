@@ -1,0 +1,161 @@
+{
+    "testcase": {
+        "section": "E.1",
+        "description": "Checks if activities correctly lists multiple running background processes in lexicographical order.",
+        "cmds": [
+            {
+                "expect_exit": false,
+                "cmd": "sleep 2 &",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [
+                    {
+                        "text": "\\\\[1\\\\] \\\\d+",
+                        "is_re": true,
+                        "negative_match": false
+                    }
+                ],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "cmd": "sh -c \"sleep 2\" &",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [
+                    {
+                        "text": "\\\\[2\\\\] \\\\d+",
+                        "is_re": true,
+                        "negative_match": false
+                    }
+                ],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "cmd": "cat &",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [
+                    {
+                        "text": "\\\\[3\\\\] \\\\d+",
+                        "is_re": true,
+                        "negative_match": false
+                    }
+                ],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "cmd": "activities",
+                "sequential_outputs": [
+                    {
+                        "text": "\\\\[\\\\d+\\\\] : cat - Running",
+                        "is_re": true,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "\\\\[\\\\d+\\\\] : sh - Running",
+                        "is_re": true,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "\\\\[\\\\d+\\\\] : sleep - Running",
+                        "is_re": true,
+                        "negative_match": false
+                    }
+                ],
+                "nonsequential_outputs": [],
+                "ignore_output": false,
+                "cwd_after": null
+            }
+        ],
+        "timeout": 2.0,
+        "strict_prompt": false,
+        "requires_test_folder": false
+    },
+    "events": [
+        {
+            "time": "2025-11-20T08:08:56.813799+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-20T08:08:56.814326+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, cmd='sleep 2 &', sequential_outputs=[], nonsequential_outputs=[Line(text='\\\\\\\\[1\\\\\\\\] \\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-20T08:08:56.875499+05:30",
+            "type": "output",
+            "details": "[1] 28"
+        },
+        {
+            "time": "2025-11-20T08:08:56.875867+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-20T08:08:56.876152+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, cmd='sh -c \"sleep 2\" &', sequential_outputs=[], nonsequential_outputs=[Line(text='\\\\\\\\[2\\\\\\\\] \\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-20T08:08:56.938564+05:30",
+            "type": "output",
+            "details": "[2] 29"
+        },
+        {
+            "time": "2025-11-20T08:08:56.938938+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-20T08:08:56.939186+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, cmd='cat &', sequential_outputs=[], nonsequential_outputs=[Line(text='\\\\\\\\[3\\\\\\\\] \\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-20T08:09:00.247079+05:30",
+            "type": "output",
+            "details": "2\": 1: Syntax error: Unterminated quoted string"
+        },
+        {
+            "time": "2025-11-20T08:09:00.254716+05:30",
+            "type": "output",
+            "details": "sleep 2 with pid 28 exited normally"
+        },
+        {
+            "time": "2025-11-20T08:09:00.254818+05:30",
+            "type": "output",
+            "details": "sh -c \"sleep 2\" with pid 29 exited normally"
+        },
+        {
+            "time": "2025-11-20T08:09:00.254881+05:30",
+            "type": "output",
+            "details": "[3] 30"
+        },
+        {
+            "time": "2025-11-20T08:09:00.254933+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-20T08:09:00.255077+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, cmd='activities', sequential_outputs=[Line(text='\\\\\\\\[\\\\\\\\d+\\\\\\\\] : cat - Running', is_re=True, negative_match=False), Line(text='\\\\\\\\[\\\\\\\\d+\\\\\\\\] : sh - Running', is_re=True, negative_match=False), Line(text='\\\\\\\\[\\\\\\\\d+\\\\\\\\] : sleep - Running', is_re=True, negative_match=False)], nonsequential_outputs=[], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-20T08:09:00.316641+05:30",
+            "type": "output",
+            "details": "cat with pid 30 exited normally"
+        },
+        {
+            "time": "2025-11-20T08:09:00.316757+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        }
+    ],
+    "raw_log": "##### START RAW OUTPUT #####\n<osnuser@osntesting:~> sleep 2 &\n[1] 28\r\n<osnuser@osntesting:~> sh -c \"sleep 2\" &\n[2] 29\r\n<osnuser@osntesting:~> 2\": 1: Syntax error: Unterminated quoted string\r\ncat &\nsleep 2 with pid 28 exited normally\r\nsh -c \"sleep 2\" with pid 29 exited normally\r\n[3] 30\r\n<osnuser@osntesting:~> activities\ncat with pid 30 exited normally\r\n<osnuser@osntesting:~> ",
+    "py_log": "2025-11-20 08:08:56,599 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - INFO - Spawned child:\n    <pexpect.pty_spawn.spawn object at 0x78d70fc2df40>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_b8996fb987cb41518b8f6f88f7a78683', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpht9hkq_1:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: None\n    match: None\n    match_index: None\n    exitstatus: None\n    flag_eof: False\n    pid: 2427109\n    child_fd: 108\n    closed: False\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x78f014e28280>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-20 08:08:56,813 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:08:56.813799+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-20 08:08:56,814 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:08:56.814326+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, cmd='sleep 2 &', sequential_outputs=[], nonsequential_outputs=[Line(text='\\\\\\\\\\\\\\\\[1\\\\\\\\\\\\\\\\] \\\\\\\\\\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-20 08:08:56,875 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:08:56.875499+05:30\",\n        \"type\": \"output\",\n        \"details\": \"[1] 28\"\n    }\n2025-11-20 08:08:56,875 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:08:56.875867+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-20 08:08:56,876 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:08:56.876152+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, cmd='sh -c \\\"sleep 2\\\" &', sequential_outputs=[], nonsequential_outputs=[Line(text='\\\\\\\\\\\\\\\\[2\\\\\\\\\\\\\\\\] \\\\\\\\\\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-20 08:08:56,938 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:08:56.938564+05:30\",\n        \"type\": \"output\",\n        \"details\": \"[2] 29\"\n    }\n2025-11-20 08:08:56,939 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:08:56.938938+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-20 08:08:56,939 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:08:56.939186+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, cmd='cat &', sequential_outputs=[], nonsequential_outputs=[Line(text='\\\\\\\\\\\\\\\\[3\\\\\\\\\\\\\\\\] \\\\\\\\\\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-20 08:09:00,247 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:09:00.247079+05:30\",\n        \"type\": \"output\",\n        \"details\": \"2\\\": 1: Syntax error: Unterminated quoted string\"\n    }\n2025-11-20 08:09:00,254 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:09:00.254716+05:30\",\n        \"type\": \"output\",\n        \"details\": \"sleep 2 with pid 28 exited normally\"\n    }\n2025-11-20 08:09:00,254 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:09:00.254818+05:30\",\n        \"type\": \"output\",\n        \"details\": \"sh -c \\\"sleep 2\\\" with pid 29 exited normally\"\n    }\n2025-11-20 08:09:00,254 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:09:00.254881+05:30\",\n        \"type\": \"output\",\n        \"details\": \"[3] 30\"\n    }\n2025-11-20 08:09:00,254 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:09:00.254933+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-20 08:09:00,255 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:09:00.255077+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, cmd='activities', sequential_outputs=[Line(text='\\\\\\\\\\\\\\\\[\\\\\\\\\\\\\\\\d+\\\\\\\\\\\\\\\\] : cat - Running', is_re=True, negative_match=False), Line(text='\\\\\\\\\\\\\\\\[\\\\\\\\\\\\\\\\d+\\\\\\\\\\\\\\\\] : sh - Running', is_re=True, negative_match=False), Line(text='\\\\\\\\\\\\\\\\[\\\\\\\\\\\\\\\\d+\\\\\\\\\\\\\\\\] : sleep - Running', is_re=True, negative_match=False)], nonsequential_outputs=[], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-20 08:09:00,316 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:09:00.316641+05:30\",\n        \"type\": \"output\",\n        \"details\": \"cat with pid 30 exited normally\"\n    }\n2025-11-20 08:09:00,316 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T08:09:00.316757+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-20 08:09:00,648 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - INFO - Finished running testcase. Child info at exit:\n    <pexpect.pty_spawn.spawn object at 0x78d70fc2df40>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_b8996fb987cb41518b8f6f88f7a78683', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpht9hkq_1:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: '<osnuser@osntesting:~> '\n    match: <re.Match object; span=(0, 23), match='<osnuser@osntesting:~> '>\n    match_index: 0\n    exitstatus: 129\n    flag_eof: False\n    pid: 2427109\n    child_fd: -1\n    closed: True\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x78f014e28280>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-20 08:09:00,654 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - INFO - Cleaned up temp_dir: /tmp/tmpht9hkq_1\n"
+}

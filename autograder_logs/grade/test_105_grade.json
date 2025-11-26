@@ -1,0 +1,14 @@
+{
+    "test_id": "test_105",
+    "section": "D.2",
+    "description": "Tests running a command with pipes in the background and checks for multiple cleanup messages.",
+    "passed": false,
+    "failure": {
+        "step_index": -1,
+        "command": "Global Execution",
+        "reason": "Test runner encountered an error (see raw logs).",
+        "expected": null,
+        "actual": null
+    },
+    "score": 0.0
+}

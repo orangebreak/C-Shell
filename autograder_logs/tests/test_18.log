@@ -1,0 +1,49 @@
+{
+    "testcase": {
+        "section": "A.3",
+        "description": "Tests for 'Invalid Syntax!' with an incomplete output redirection.",
+        "cmds": [
+            {
+                "expect_exit": false,
+                "cmd": "a >",
+                "sequential_outputs": [
+                    {
+                        "text": "Invalid Syntax!",
+                        "is_re": false,
+                        "negative_match": false
+                    }
+                ],
+                "nonsequential_outputs": [],
+                "ignore_output": false,
+                "cwd_after": null
+            }
+        ],
+        "timeout": 2.0,
+        "strict_prompt": false,
+        "requires_test_folder": false
+    },
+    "events": [
+        {
+            "time": "2025-11-20T07:51:07.546214+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-20T07:51:07.546888+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, cmd='a >', sequential_outputs=[Line(text='Invalid Syntax!', is_re=False, negative_match=False)], nonsequential_outputs=[], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-20T07:51:07.604983+05:30",
+            "type": "output",
+            "details": "Invalid Syntax!"
+        },
+        {
+            "time": "2025-11-20T07:51:07.605114+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        }
+    ],
+    "raw_log": "##### START RAW OUTPUT #####\n<osnuser@osntesting:~> a >\nInvalid Syntax!\r\n<osnuser@osntesting:~> ",
+    "py_log": "2025-11-20 07:51:07,206 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - INFO - Spawned child:\n    <pexpect.pty_spawn.spawn object at 0x78d77914e630>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_41dba7aba6dc41e493b05ce626b6045e', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpbdynahov:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: None\n    match: None\n    match_index: None\n    exitstatus: None\n    flag_eof: False\n    pid: 1602429\n    child_fd: 106\n    closed: False\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x78f014e2aa40>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-20 07:51:07,546 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T07:51:07.546214+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-20 07:51:07,546 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T07:51:07.546888+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, cmd='a >', sequential_outputs=[Line(text='Invalid Syntax!', is_re=False, negative_match=False)], nonsequential_outputs=[], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-20 07:51:07,605 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T07:51:07.604983+05:30\",\n        \"type\": \"output\",\n        \"details\": \"Invalid Syntax!\"\n    }\n2025-11-20 07:51:07,605 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-20T07:51:07.605114+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-20 07:51:11,008 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - INFO - Finished running testcase. Child info at exit:\n    <pexpect.pty_spawn.spawn object at 0x78d77914e630>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_41dba7aba6dc41e493b05ce626b6045e', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpbdynahov:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: '<osnuser@osntesting:~> '\n    match: <re.Match object; span=(0, 23), match='<osnuser@osntesting:~> '>\n    match_index: 0\n    exitstatus: 129\n    flag_eof: False\n    pid: 1602429\n    child_fd: -1\n    closed: True\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x78f014e2aa40>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-20 07:51:11,009 - tester.cccca0ee-0c09-482c-840c-5e2356a68db9 - INFO - Cleaned up temp_dir: /tmp/tmpbdynahov\n"
+}
