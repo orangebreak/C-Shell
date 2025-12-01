@@ -1,0 +1,166 @@
+{
+    "testcase": {
+        "section": "C.3",
+        "description": "Tests that for multiple mixed output redirections, only the last one takes effect.",
+        "cmds": [
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "echo hello > combo_redir.txt",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": false,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "echo world >> combo_redir.txt",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": false,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "cat combo_redir.txt",
+                "sequential_outputs": [
+                    {
+                        "text": "hello",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "world",
+                        "is_re": false,
+                        "negative_match": false
+                    }
+                ],
+                "nonsequential_outputs": [],
+                "ignore_output": false,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "echo overwrite >> combo_redir.txt",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": false,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "echo final > combo_redir.txt",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": false,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "cat combo_redir.txt",
+                "sequential_outputs": [
+                    {
+                        "text": "final",
+                        "is_re": false,
+                        "negative_match": false
+                    }
+                ],
+                "nonsequential_outputs": [],
+                "ignore_output": false,
+                "cwd_after": null
+            }
+        ],
+        "timeout": 2.0,
+        "strict_prompt": false,
+        "requires_test_folder": false
+    },
+    "events": [
+        {
+            "time": "2025-11-30T05:52:21.184643+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:52:21.185196+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='echo hello > combo_redir.txt', sequential_outputs=[], nonsequential_outputs=[], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:52:21.238795+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:52:21.239213+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='echo world >> combo_redir.txt', sequential_outputs=[], nonsequential_outputs=[], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:52:21.293409+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:52:21.293899+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='cat combo_redir.txt', sequential_outputs=[Line(text='hello', is_re=False, negative_match=False), Line(text='world', is_re=False, negative_match=False)], nonsequential_outputs=[], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:52:21.347770+05:30",
+            "type": "output",
+            "details": "hello"
+        },
+        {
+            "time": "2025-11-30T05:52:21.348037+05:30",
+            "type": "output",
+            "details": "world"
+        },
+        {
+            "time": "2025-11-30T05:52:21.348314+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:52:21.348416+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='echo overwrite >> combo_redir.txt', sequential_outputs=[], nonsequential_outputs=[], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:52:21.403054+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:52:21.403513+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='echo final > combo_redir.txt', sequential_outputs=[], nonsequential_outputs=[], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:52:21.459937+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:52:21.460396+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='cat combo_redir.txt', sequential_outputs=[Line(text='final', is_re=False, negative_match=False)], nonsequential_outputs=[], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:52:21.514184+05:30",
+            "type": "output",
+            "details": "final"
+        },
+        {
+            "time": "2025-11-30T05:52:21.514948+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        }
+    ],
+    "raw_log": "##### START RAW OUTPUT #####\n<osnuser@osntesting:~> echo hello > combo_redir.txt\n<osnuser@osntesting:~> echo world >> combo_redir.txt\n<osnuser@osntesting:~> cat combo_redir.txt\nhello\r\nworld\r\n<osnuser@osntesting:~> echo overwrite >> combo_redir.txt\n<osnuser@osntesting:~> echo final > combo_redir.txt\n<osnuser@osntesting:~> cat combo_redir.txt\nfinal\r\n<osnuser@osntesting:~> ",
+    "py_log": "2025-11-30 05:52:20,273 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - INFO - Spawned child:\n    <pexpect.pty_spawn.spawn object at 0x7984fa620890>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_4e7c492a82694c0db662d093550f9d60', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpbatti135:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: None\n    match: None\n    match_index: None\n    exitstatus: None\n    flag_eof: False\n    pid: 4047790\n    child_fd: 210\n    closed: False\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x7985186422c0>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-30 05:52:21,184 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.184643+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:52:21,185 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.185196+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='echo hello > combo_redir.txt', sequential_outputs=[], nonsequential_outputs=[], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 05:52:21,238 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.238795+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:52:21,239 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.239213+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='echo world >> combo_redir.txt', sequential_outputs=[], nonsequential_outputs=[], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 05:52:21,293 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.293409+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:52:21,293 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.293899+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='cat combo_redir.txt', sequential_outputs=[Line(text='hello', is_re=False, negative_match=False), Line(text='world', is_re=False, negative_match=False)], nonsequential_outputs=[], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 05:52:21,347 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.347770+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hello\"\n    }\n2025-11-30 05:52:21,348 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.348037+05:30\",\n        \"type\": \"output\",\n        \"details\": \"world\"\n    }\n2025-11-30 05:52:21,348 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.348314+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:52:21,348 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.348416+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='echo overwrite >> combo_redir.txt', sequential_outputs=[], nonsequential_outputs=[], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 05:52:21,403 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.403054+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:52:21,403 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.403513+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='echo final > combo_redir.txt', sequential_outputs=[], nonsequential_outputs=[], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 05:52:21,460 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.459937+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:52:21,460 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.460396+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='cat combo_redir.txt', sequential_outputs=[Line(text='final', is_re=False, negative_match=False)], nonsequential_outputs=[], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 05:52:21,514 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.514184+05:30\",\n        \"type\": \"output\",\n        \"details\": \"final\"\n    }\n2025-11-30 05:52:21,515 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:52:21.514948+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:52:21,820 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - INFO - Finished running testcase. Child info at exit:\n    <pexpect.pty_spawn.spawn object at 0x7984fa620890>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_4e7c492a82694c0db662d093550f9d60', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpbatti135:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: '<osnuser@osntesting:~> '\n    match: <re.Match object; span=(0, 23), match='<osnuser@osntesting:~> '>\n    match_index: 0\n    exitstatus: 129\n    flag_eof: False\n    pid: 4047790\n    child_fd: -1\n    closed: True\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x7985186422c0>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-30 05:52:21,820 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - INFO - Cleaned up temp_dir: /tmp/tmpbatti135\n"
+}

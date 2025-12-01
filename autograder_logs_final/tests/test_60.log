@@ -1,0 +1,622 @@
+{
+    "testcase": {
+        "section": "B.3",
+        "description": "Tests the 15-command history limit and ensures sequential duplicate commands are not logged.",
+        "cmds": [
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 1",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 2",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 3",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 4",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 5",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 6",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 7",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 8",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 9",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 10",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 11",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 12",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 13",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 14",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 15",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 15",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 16",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "hop 17",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "log",
+                "sequential_outputs": [
+                    {
+                        "text": "hop 3",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 4",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 5",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 6",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 7",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 8",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 9",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 10",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 11",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 12",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 13",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 14",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 15",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 16",
+                        "is_re": false,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "hop 17",
+                        "is_re": false,
+                        "negative_match": false
+                    }
+                ],
+                "nonsequential_outputs": [],
+                "ignore_output": false,
+                "cwd_after": null
+            }
+        ],
+        "timeout": 2.0,
+        "strict_prompt": false,
+        "requires_test_folder": false
+    },
+    "events": [
+        {
+            "time": "2025-11-30T05:51:47.504532+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:47.504735+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 1', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:47.555556+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:47.555708+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:47.555782+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 2', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:47.607221+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:47.607587+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:47.607767+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 3', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:47.659319+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:47.659490+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:47.659587+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 4', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:47.710907+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:47.711039+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:47.711110+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 5', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:47.788948+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:47.789202+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:47.789341+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 6', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:47.840269+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:47.840461+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:47.840538+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 7', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:47.914064+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:47.914595+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:47.914905+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 8', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:47.966168+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:47.966398+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:47.966523+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 9', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:48.038953+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:48.039367+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:48.039691+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 10', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:48.164057+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:48.164611+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:48.164919+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 11', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:48.216078+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:48.216256+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:48.216332+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 12', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:48.273760+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:48.274143+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:48.274358+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 13', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:48.325543+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:48.325751+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:48.325833+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 14', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:48.377054+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:48.377520+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:48.377764+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 15', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:48.429624+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:48.430044+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:48.430274+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 15', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:48.481518+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:48.481896+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:48.482127+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 16', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:48.539100+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:48.539365+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:48.539476+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 17', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:48.591180+05:30",
+            "type": "output",
+            "details": "No such directory!"
+        },
+        {
+            "time": "2025-11-30T05:51:48.591916+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:51:48.592376+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='log', sequential_outputs=[Line(text='hop 3', is_re=False, negative_match=False), Line(text='hop 4', is_re=False, negative_match=False), Line(text='hop 5', is_re=False, negative_match=False), Line(text='hop 6', is_re=False, negative_match=False), Line(text='hop 7', is_re=False, negative_match=False), Line(text='hop 8', is_re=False, negative_match=False), Line(text='hop 9', is_re=False, negative_match=False), Line(text='hop 10', is_re=False, negative_match=False), Line(text='hop 11', is_re=False, negative_match=False), Line(text='hop 12', is_re=False, negative_match=False), Line(text='hop 13', is_re=False, negative_match=False), Line(text='hop 14', is_re=False, negative_match=False), Line(text='hop 15', is_re=False, negative_match=False), Line(text='hop 16', is_re=False, negative_match=False), Line(text='hop 17', is_re=False, negative_match=False)], nonsequential_outputs=[], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:51:48.644188+05:30",
+            "type": "output",
+            "details": "hop 3"
+        },
+        {
+            "time": "2025-11-30T05:51:48.644598+05:30",
+            "type": "output",
+            "details": "hop 4"
+        },
+        {
+            "time": "2025-11-30T05:51:48.644883+05:30",
+            "type": "output",
+            "details": "hop 5"
+        },
+        {
+            "time": "2025-11-30T05:51:48.645115+05:30",
+            "type": "output",
+            "details": "hop 6"
+        },
+        {
+            "time": "2025-11-30T05:51:48.645319+05:30",
+            "type": "output",
+            "details": "hop 7"
+        },
+        {
+            "time": "2025-11-30T05:51:48.645561+05:30",
+            "type": "output",
+            "details": "hop 8"
+        },
+        {
+            "time": "2025-11-30T05:51:48.645875+05:30",
+            "type": "output",
+            "details": "hop 9"
+        },
+        {
+            "time": "2025-11-30T05:51:48.646111+05:30",
+            "type": "output",
+            "details": "hop 10"
+        },
+        {
+            "time": "2025-11-30T05:51:48.646355+05:30",
+            "type": "output",
+            "details": "hop 11"
+        },
+        {
+            "time": "2025-11-30T05:51:48.646573+05:30",
+            "type": "output",
+            "details": "hop 12"
+        },
+        {
+            "time": "2025-11-30T05:51:48.646735+05:30",
+            "type": "output",
+            "details": "hop 13"
+        },
+        {
+            "time": "2025-11-30T05:51:48.646905+05:30",
+            "type": "output",
+            "details": "hop 14"
+        },
+        {
+            "time": "2025-11-30T05:51:48.647065+05:30",
+            "type": "output",
+            "details": "hop 15"
+        },
+        {
+            "time": "2025-11-30T05:51:48.647233+05:30",
+            "type": "output",
+            "details": "hop 16"
+        },
+        {
+            "time": "2025-11-30T05:51:48.647389+05:30",
+            "type": "output",
+            "details": "hop 17"
+        },
+        {
+            "time": "2025-11-30T05:51:48.647608+05:30",
+            "type": "output",
+            "details": "<osnuser@osntesting:~> "
+        }
+    ],
+    "raw_log": "##### START RAW OUTPUT #####\n<osnuser@osntesting:~> hop 1\nNo such directory!\r\n<osnuser@osntesting:~> hop 2\nNo such directory!\r\n<osnuser@osntesting:~> hop 3\nNo such directory!\r\n<osnuser@osntesting:~> hop 4\nNo such directory!\r\n<osnuser@osntesting:~> hop 5\nNo such directory!\r\n<osnuser@osntesting:~> hop 6\nNo such directory!\r\n<osnuser@osntesting:~> hop 7\nNo such directory!\r\n<osnuser@osntesting:~> hop 8\nNo such directory!\r\n<osnuser@osntesting:~> hop 9\nNo such directory!\r\n<osnuser@osntesting:~> hop 10\nNo such directory!\r\n<osnuser@osntesting:~> hop 11\nNo such directory!\r\n<osnuser@osntesting:~> hop 12\nNo such directory!\r\n<osnuser@osntesting:~> hop 13\nNo such directory!\r\n<osnuser@osntesting:~> hop 14\nNo such directory!\r\n<osnuser@osntesting:~> hop 15\nNo such directory!\r\n<osnuser@osntesting:~> hop 15\nNo such directory!\r\n<osnuser@osntesting:~> hop 16\nNo such directory!\r\n<osnuser@osntesting:~> hop 17\nNo such directory!\r\n<osnuser@osntesting:~> log\nhop 3\r\nhop 4\r\nhop 5\r\nhop 6\r\nhop 7\r\nhop 8\r\nhop 9\r\nhop 10\r\nhop 11\r\nhop 12\r\nhop 13\r\nhop 14\r\nhop 15\r\nhop 16\r\nhop 17\r\n<osnuser@osntesting:~> ",
+    "py_log": "2025-11-30 05:51:47,089 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - INFO - Spawned child:\n    <pexpect.pty_spawn.spawn object at 0x7984fa671d90>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_af4e6831bd654438b3f101825a6adf3d', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmp82gbs_wm:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: None\n    match: None\n    match_index: None\n    exitstatus: None\n    flag_eof: False\n    pid: 4020487\n    child_fd: 187\n    closed: False\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x79851bf22140>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-30 05:51:47,504 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.504532+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:47,504 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.504735+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 1', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:47,555 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.555556+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:47,555 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.555708+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:47,555 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.555782+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 2', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:47,607 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.607221+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:47,607 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.607587+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:47,607 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.607767+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 3', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:47,659 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.659319+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:47,659 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.659490+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:47,659 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.659587+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 4', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:47,710 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.710907+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:47,711 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.711039+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:47,711 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.711110+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 5', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:47,789 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.788948+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:47,789 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.789202+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:47,789 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.789341+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 6', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:47,840 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.840269+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:47,840 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.840461+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:47,840 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.840538+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 7', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:47,914 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.914064+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:47,914 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.914595+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:47,914 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.914905+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 8', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:47,966 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.966168+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:47,966 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.966398+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:47,966 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:47.966523+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 9', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:48,039 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.038953+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:48,039 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.039367+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:48,039 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.039691+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 10', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:48,164 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.164057+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:48,164 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.164611+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:48,164 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.164919+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 11', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:48,216 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.216078+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:48,216 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.216256+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:48,216 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.216332+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 12', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:48,273 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.273760+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:48,274 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.274143+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:48,274 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.274358+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 13', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:48,325 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.325543+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:48,325 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.325751+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:48,325 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.325833+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 14', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:48,377 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.377054+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:48,377 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.377520+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:48,377 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.377764+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 15', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:48,429 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.429624+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:48,430 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.430044+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:48,430 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.430274+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 15', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:48,481 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.481518+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:48,481 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.481896+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:48,482 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.482127+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 16', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:48,539 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.539100+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:48,539 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.539365+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:48,539 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.539476+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='hop 17', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:51:48,591 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.591180+05:30\",\n        \"type\": \"output\",\n        \"details\": \"No such directory!\"\n    }\n2025-11-30 05:51:48,592 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.591916+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:48,592 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.592376+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='log', sequential_outputs=[Line(text='hop 3', is_re=False, negative_match=False), Line(text='hop 4', is_re=False, negative_match=False), Line(text='hop 5', is_re=False, negative_match=False), Line(text='hop 6', is_re=False, negative_match=False), Line(text='hop 7', is_re=False, negative_match=False), Line(text='hop 8', is_re=False, negative_match=False), Line(text='hop 9', is_re=False, negative_match=False), Line(text='hop 10', is_re=False, negative_match=False), Line(text='hop 11', is_re=False, negative_match=False), Line(text='hop 12', is_re=False, negative_match=False), Line(text='hop 13', is_re=False, negative_match=False), Line(text='hop 14', is_re=False, negative_match=False), Line(text='hop 15', is_re=False, negative_match=False), Line(text='hop 16', is_re=False, negative_match=False), Line(text='hop 17', is_re=False, negative_match=False)], nonsequential_outputs=[], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 05:51:48,644 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.644188+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 3\"\n    }\n2025-11-30 05:51:48,644 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.644598+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 4\"\n    }\n2025-11-30 05:51:48,644 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.644883+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 5\"\n    }\n2025-11-30 05:51:48,645 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.645115+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 6\"\n    }\n2025-11-30 05:51:48,645 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.645319+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 7\"\n    }\n2025-11-30 05:51:48,645 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.645561+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 8\"\n    }\n2025-11-30 05:51:48,645 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.645875+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 9\"\n    }\n2025-11-30 05:51:48,646 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.646111+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 10\"\n    }\n2025-11-30 05:51:48,646 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.646355+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 11\"\n    }\n2025-11-30 05:51:48,646 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.646573+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 12\"\n    }\n2025-11-30 05:51:48,646 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.646735+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 13\"\n    }\n2025-11-30 05:51:48,646 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.646905+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 14\"\n    }\n2025-11-30 05:51:48,647 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.647065+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 15\"\n    }\n2025-11-30 05:51:48,647 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.647233+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 16\"\n    }\n2025-11-30 05:51:48,647 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.647389+05:30\",\n        \"type\": \"output\",\n        \"details\": \"hop 17\"\n    }\n2025-11-30 05:51:48,647 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:51:48.647608+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<osnuser@osntesting:~> \"\n    }\n2025-11-30 05:51:49,199 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - INFO - Finished running testcase. Child info at exit:\n    <pexpect.pty_spawn.spawn object at 0x7984fa671d90>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_af4e6831bd654438b3f101825a6adf3d', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmp82gbs_wm:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: '<osnuser@osntesting:~> '\n    match: <re.Match object; span=(0, 23), match='<osnuser@osntesting:~> '>\n    match_index: 0\n    exitstatus: None\n    flag_eof: False\n    pid: 4020487\n    child_fd: -1\n    closed: True\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x79851bf22140>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-30 05:51:49,200 - tester.4064a940-3838-483c-b61b-d42b1def2a0c - INFO - Cleaned up temp_dir: /tmp/tmp82gbs_wm\n"
+}
